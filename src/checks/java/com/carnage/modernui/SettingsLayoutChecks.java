@@ -84,7 +84,7 @@ public final class SettingsLayoutChecks {
         browser.textCommand(TextCommand.SELECT_ALL, "");
         browser.textCommand(TextCommand.PASTE, "storm");
         check(browser.query().equals("storm"), "select-all replaces the previous search");
-        try (var input = SettingsLayoutChecks.class.getResourceAsStream("/com/peter/peterutils/PeterUtilsConfigScreen.class")) {
+        try (var input = SettingsLayoutChecks.class.getResourceAsStream("/com/peter/slate/SlateConfigScreen.class")) {
             check(input != null, "Minecraft GUI bridge exists");
             var calls = java.lang.classfile.ClassFile.of().parse(input.readAllBytes()).methods().stream()
                 .filter(method -> method.methodName().equalsString("keyPressed"))
@@ -343,7 +343,7 @@ public final class SettingsLayoutChecks {
         int accent = 0xFFE86098;
         Host(int w, int h, Renderer renderer) { this.viewport = GuiViewport.of(w, h); this.renderer = renderer; }
         void draw(SettingsScreen screen) {
-            screen.render(new GuiRenderContext(renderer, viewport, theme(), Branding.of("PeterUtils", ""), keyNames(), 0), -1, -1);
+            screen.render(new GuiRenderContext(renderer, viewport, theme(), Branding.of("Slate", ""), keyNames(), 0), -1, -1);
         }
         public GuiRenderer renderer() { return renderer; }
         public GuiViewport viewport() { return viewport; }
@@ -365,7 +365,7 @@ public final class SettingsLayoutChecks {
     }
 
     private static final ClientGuiAdapter ADAPTER = new ClientGuiAdapter() {
-        public Branding branding() { return Branding.of("PeterUtils", ""); }
+        public Branding branding() { return Branding.of("Slate", ""); }
         public List<String> categories() { return List.of("General"); }
         public List<GuiModule> modules() { return List.of(); }
         public GuiPreferences preferences() { return new MemoryPreferences(); }

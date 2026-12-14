@@ -17,7 +17,7 @@ https://github.com/Noamm9/NoammAddons/blob/multiversion/src/main/kotlin/com/gith
 Includes the timer toggle, milliseconds/seconds/ticks styles, symbol toggle,
 default centered HUD placement, world countdown labels, flame cue validation,
 spawn bounds, priority selection, fixed countdown and server tick fallback.
-PeterUtils provides its own Fabric hooks and version compatibility bridges.
+Slate provides its own Fabric hooks and version compatibility bridges.
 Other Noamm dragon features (priority overrides, boxes, health, tracers,
 arrow stacking and combat statistics) are not part of this timer-only port.
 

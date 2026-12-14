@@ -1,6 +1,6 @@
 # supported Minecraft versions
 
-As of December 8, 2026, PeterUtils builds and releases target **26.2 and 26.3**.
+As of December 8, 2026, Slate builds and releases target **26.2 and 26.3**.
 Minecraft 26.1.2 support has ended at the user's request. Do not build or release
 26.1.2 artifacts for future changes. Historical review notes retain their original
 validation results.

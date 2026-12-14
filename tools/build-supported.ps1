@@ -37,7 +37,7 @@ foreach ($target in $targets) {
     }
 
     $jars = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'build\libs') -File `
-        -Filter "peterutils-mc$($target.Minecraft)-*.jar" |
+        -Filter "slate-mc$($target.Minecraft)-*.jar" |
         Where-Object Name -NotLike '*-sources.jar')
     if ($jars.Count -ne 1) {
         throw "Expected one release JAR for Minecraft $($target.Minecraft)"

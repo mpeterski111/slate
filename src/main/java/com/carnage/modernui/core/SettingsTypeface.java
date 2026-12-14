@@ -12,7 +12,7 @@ public final class SettingsTypeface {
    public static final FontRenderContext CONTEXT = new FontRenderContext(null, true, true);
 
    static {
-      try (InputStream stream = SettingsTypeface.class.getResourceAsStream("/assets/peterutils/font/lato-regular.ttf")) {
+      try (InputStream stream = SettingsTypeface.class.getResourceAsStream("/assets/slate/font/lato-regular.ttf")) {
          if (stream == null) throw new IllegalStateException("Missing settings font");
          FONT = Font.createFont(Font.TRUETYPE_FONT, stream).deriveFont(13f);
          var bounds = FONT.createGlyphVector(CONTEXT, "Ag").getPixelBounds(CONTEXT, 0, 0);

@@ -1,0 +1,49 @@
+package com.peter.slate.mixin.f7;
+
+import com.peter.slate.f7.terminaltimes.TerminalTimes;
+import com.peter.slate.dungeons.relic.RelicTimer;
+import com.peter.slate.f7.dragons.DragonTimers;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.PacketListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(targets = "net.minecraft.network.PacketProcessor$ListenerAndPacket", priority = 1100)
+public abstract class DungeonTimingPacketMixin {
+    @Shadow @Final private Packet<?> packet;
+    @Shadow @Final private PacketListener listener;
+
+    @Inject(method = "handle", at = @At("HEAD"))
+    private void slate$observeTimingCues(CallbackInfo ci) {
+        Minecraft client = Minecraft.getInstance();
+        if (listener == client.getConnection()) slate$observe(client, packet);
+    }
+
+    @Unique
+    private static void slate$observe(Minecraft client, Packet<?> packet) {
+        if (!(packet instanceof ClientboundBundlePacket)) {
+            DragonTimers.onGamePacket(client, packet);
+            com.peter.slate.slayer.sven.SvenHelper.onGamePacket(client, packet);
+            com.peter.slate.general.ragtimer.RagTimer.onGamePacket(client, packet);
+        }
+        if (packet instanceof ClientboundSystemChatPacket chat && !chat.overlay()) {
+            String message = chat.content().getString();
+            com.peter.slate.slayer.bossspawn.SlayerBossSpawned.onServerMessage(client, message);
+            TerminalTimes.observePhaseMessage(message);
+            RelicTimer.onChat(client, message);
+        } else if (packet instanceof ClientboundSoundPacket sound) {
+            RelicTimer.onSound(client, sound);
+        } else if (packet instanceof ClientboundBundlePacket bundle) {
+            for (Packet<?> nested : bundle.subPackets()) slate$observe(client, nested);
+        }
+    }
+}
