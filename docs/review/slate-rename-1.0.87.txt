@@ -1,0 +1,33 @@
+slate 1.0.87 - december 13, 2026
+
+source commit: e1fc3ca (rename the client to slate and keep existing settings)
+
+The client now uses Slate for its mod ID, Java packages, settings screens,
+assets, config filenames and release JARs. The GitHub repository is slate too.
+/slate, /slate hud and /slate macros open the existing screens; /pu and /pa
+remain shortcuts. No module names or functionality were removed.
+
+Branded chat messages use lowercase [slate], white brackets and light blue
+#55AAFF text. Message bodies retain their previous colors and interactive
+kick-list rows keep their click/hover actions.
+
+A Fabric preLaunch entrypoint copies legacy settings and the party kick list
+before configs load. Existing Slate files take priority; originals are kept.
+The skin face icon is byte-for-byte unchanged. Historical audit records keep
+the original release names and hashes.
+
+validation
+- Clean builds for Minecraft 26.2 and 26.3; no Minecraft launch.
+- All 32 verification tasks passed for each target, including config migration,
+  exact chat component colors, resources and all 37 registered mixin targets.
+- JAR metadata, entrypoint classes and asset paths checked for each target.
+- Empty legacy resource directories excluded from packaged JARs.
+- Java 25, Fabric; no MCP mappings or Weave.
+
+release SHA256
+slate-mc26.2-1.0.87.jar E63C2F19B525AF967E2DAD051E9EEFA1A7A2A614A26F588F0712CEA9367D579A
+slate-mc26.3-1.0.87.jar 0B52552454F3D0986E9CF96E42ABDF6E3A687DB5B77FE91473CB5ACA68F0F9C4
+
+The release commit is the second commit after 1.0.85; Gradle's automatic
+first-parent version therefore matches 1.0.87. Only these two JARs are kept
+in releases. Previous artifacts were archived outside the checkout.
