@@ -1,0 +1,18 @@
+slate 1.0.94 - december 15, 2026
+source: e6a2530 (feat(sven): make shuriken alert text editable)
+
+Sven Helper has a Shuriken text field, visible when Shuriken alert is enabled.
+It saves up to 160 characters in slate-sven.json and uses the existing title
+size, color and width-fitting renderer. The previous message remains the
+default for existing configs; a blank message hides the title. Boss marker
+detection and alert timing are unchanged.
+
+Changed SvenConfig.java and SvenHelper.java. Clean builds and all 32 existing
+verification tasks passed for both Minecraft 26.2 and 26.3. No Minecraft launch.
+Both JARs have the expected mod ID/version/Minecraft dependency and match the
+checked copies. Older release JARs were archived outside the checkout.
+The release commit's first-parent count 116 matches Gradle version 1.0.94.
+
+SHA256
+slate-mc26.2-1.0.94.jar BBF1179675652968B2DB3F8A7275FA3E2171F0DE1C8A528DD324A6CBA2AFD497
+slate-mc26.3-1.0.94.jar 50F78D1AE740128C81E9C32ABFF5A37CDB93194DACD721A7AFBD3ADF629591D3
