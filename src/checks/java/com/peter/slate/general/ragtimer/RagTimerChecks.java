@@ -29,6 +29,12 @@ public final class RagTimerChecks {
             check(RagTimer.castSound(id, 1.4920635f, 0), "actual wolf variant cast cue: " + id);
             check(!RagTimer.castSound(id, 1f, 0), "ordinary wolf death pitch ignored");
         }
+        for (String id : new String[]{"hypixel_skyblock:mob.wolf_howl1", "hypixel_skyblock:mob.wolf_howl2"}) {
+            check(RagTimer.castSound(Identifier.parse(id), 1.4920635f, 0), "current Hypixel cast sound: " + id);
+            check(!RagTimer.castSound(Identifier.parse(id), 1f, 0), "custom sound still requires cast pitch");
+            check(!RagTimer.castSound(Identifier.parse(id), 1.4920635f, 100), "other players' distant casts ignored");
+        }
+        check(!RagTimer.castSound(Identifier.parse("hypixel_skyblock:mob.wolf_howl3"), 1.4920635f, 0), "unverified custom sounds ignored");
         check(!RagTimer.castSound(Identifier.fromNamespaceAndPath("minecraft", "entity.cat.death"), 1.4920635f, 0), "different mob ignored");
         System.out.println("Rag Timer confirmation, countdown, cancellation, item, packet cue and integration checks passed.");
     }
@@ -89,6 +95,22 @@ public final class RagTimerChecks {
         state.swapped();
         check(state.confirm(), "late swap allows already-cast server cue in transit");
         state.clear();
+        state.arm();
+        state.acknowledge(1);
+        check("Rag channel: 1.0s".equals(state.text(true, true)), "late server countdown uses remaining channel time");
+        state.rejectAttempt();
+        check(state.pending(), "repeat-click cooldown does not cancel an acknowledged channel");
+        clock.addAndGet(1_000_000_000L);
+        state.swapped();
+        check(state.confirm(), "late acknowledgement and weapon swap can still confirm cast");
+        state.clear();
+        state.arm();
+        state.rejectAttempt();
+        check(!state.pending(), "rejected initial cast stays idle");
+        state.arm();
+        state.acknowledge(Double.NaN);
+        check(state.text(true, true) == null, "invalid countdown ignored");
+        state.clear();
         check(!state.confirm() && !state.buff(), "disable, death or world reset clears pending and active state");
         state.preview();
         check(state.isPreview() && "Rag: 10.0s".equals(state.text(true, true)), "preview uses real countdown presentation");
@@ -103,6 +125,11 @@ public final class RagTimerChecks {
         check(!RagCues.cancelled("Party > Player: Ragnarock was cancelled due to taking damage!"), "player chat cannot cancel timer");
         check(RagCues.used("Used Ragnarock! (500 Mana)", false), "system use confirmation");
         check(RagCues.used("500/1000❤   §bUsed Ragnarock! (500 Mana)   400✎", true), "actionbar use acknowledgement");
+        check(RagCues.used("6513/6513❤   §b-500 Mana (§6Ragnarock§b)   590✎", true), "current mana actionbar acknowledgement");
+        check(RagCues.channelSeconds("6513❤ §6§lCASTING IN 2.5s 590✎", true) == 2.5, "current server channel countdown");
+        check(RagCues.channelSeconds("CASTING IN 3s", false) == -1, "chat cannot impersonate actionbar countdown");
+        check(RagCues.channelSeconds("CASTING IN 30s", true) == -1, "unrelated long channel ignored");
+        check(RagCues.channelSeconds("CASTING IN 3.5s", true) == -1, "invalid channel value ignored");
         check(!RagCues.used("Party > Player: Used Ragnarock!", false), "player chat cannot acknowledge use");
         check(!RagCues.used("Used Wither Impact!", true), "different ability ignored");
         check(RagCues.failed("This ability is on cooldown for 10s.") && RagCues.failed("You do not have enough mana to do this!"), "rejected uses clear pending state");

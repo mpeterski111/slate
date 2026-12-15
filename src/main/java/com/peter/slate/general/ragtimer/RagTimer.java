@@ -89,11 +89,18 @@ public final class RagTimer {
         if (!RagTimerConfig.get().enabled) return;
         syncLevel(client);
         STATE.tick();
-        if (!STATE.pending() || !skyblock(client)) return;
+        if (!skyblock(client)) return;
         if (packet instanceof ClientboundSystemChatPacket chat) {
             String text = chat.content().getString();
-            if (RagCues.cancelled(text) || RagCues.failed(text)) STATE.cancel();
-            else if (RagCues.used(text, chat.overlay())) STATE.acknowledge();
+            if (RagCues.cancelled(text)) STATE.cancel();
+            else if (holdingRag(client)) {
+                double remaining = RagCues.channelSeconds(text, chat.overlay());
+                if (remaining >= 0 || RagCues.used(text, chat.overlay())) {
+                    // A server acknowledgement also covers use initiated by another input handler.
+                    STATE.arm();
+                    STATE.acknowledge(remaining >= 0 ? remaining : 3);
+                } else if (RagCues.failed(text)) STATE.rejectAttempt();
+            }
         } else if (packet instanceof ClientboundSoundPacket sound) {
             double dx = sound.getX() - client.player.getX(), dy = sound.getY() - client.player.getY(), dz = sound.getZ() - client.player.getZ();
             if (castSound(sound.getSound().value().location(), sound.getPitch(), dx * dx + dy * dy + dz * dz)) STATE.confirm();
@@ -103,7 +110,7 @@ public final class RagTimer {
     }
 
     static boolean castSound(Identifier sound, float pitch, double distanceSquared) {
-        return RagCues.castSound(CastSounds.IDS.contains(sound), pitch, distanceSquared);
+        return RagCues.castSound(CastSounds.IDS.contains(sound) || RagCues.hypixelCastSound(sound.toString()), pitch, distanceSquared);
     }
 
     public static void setEnabled(boolean enabled) {

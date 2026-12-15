@@ -23,15 +23,20 @@ final class RagTimerState {
     }
 
     void acknowledge() {
+        acknowledge(3);
+    }
+
+    void acknowledge(double remainingSeconds) {
         tick();
-        if (phase != Phase.ARMED || clock.getAsLong() - attemptedAt > 2 * SECOND) return;
+        if (!pending() || !Double.isFinite(remainingSeconds) || remainingSeconds < 0 || remainingSeconds > 3) return;
+        long started = clock.getAsLong() - Math.round((3 - remainingSeconds) * SECOND);
+        channelAt = phase == Phase.CHANNEL ? Math.min(channelAt, started) : started;
         phase = Phase.CHANNEL;
-        channelAt = clock.getAsLong();
     }
 
     boolean confirm() {
         tick();
-        long age = clock.getAsLong() - attemptedAt;
+        long age = clock.getAsLong() - (phase == Phase.CHANNEL ? channelAt : attemptedAt);
         if (!pending() || age < 2 * SECOND || age > 6 * SECOND) return false;
         phase = Phase.BUFF;
         buffAt = clock.getAsLong();
@@ -40,9 +45,13 @@ final class RagTimerState {
 
     void cancel() { if (pending()) clear(); }
 
+    // Repeated right-clicks can produce cooldown errors during a valid channel.
+    void rejectAttempt() { if (phase == Phase.ARMED) clear(); }
+
     void swapped() {
         // A swap near the end can precede receipt of the successful cast packet.
-        if (pending() && clock.getAsLong() - attemptedAt < 2_750_000_000L) clear();
+        long start = phase == Phase.CHANNEL ? channelAt : attemptedAt;
+        if (pending() && clock.getAsLong() - start < 2_750_000_000L) clear();
     }
 
     void tick() {

@@ -7,6 +7,8 @@ final class RagCues {
     private static final Pattern FORMATTING = Pattern.compile("§.");
     private static final Pattern CANCEL = Pattern.compile("Ragnarock was cancelled due to (?:being hit|taking damage)!");
     private static final Pattern USED = Pattern.compile("(?:^|\\s)Used Ragnarock(?: Axe)?!(?=\\s|$)");
+    private static final Pattern MANA_USE = Pattern.compile("(?:^|\\s)-[0-9,]+ Mana \\(Ragnarock(?: Axe)?\\)(?=\\s|$)");
+    private static final Pattern CHANNEL = Pattern.compile("(?:^|\\s)CASTING IN ([0-3](?:\\.\\d+)?)s?(?=\\s|$)");
 
     private RagCues() { }
 
@@ -21,7 +23,21 @@ final class RagCues {
 
     static boolean used(String message, boolean overlay) {
         String text = plain(message);
-        return overlay ? USED.matcher(text).find() : text.matches("Used Ragnarock(?: Axe)?!(?: \\([0-9,]+ Mana\\))?");
+        return overlay ? USED.matcher(text).find() || MANA_USE.matcher(text).find()
+            : text.matches("Used Ragnarock(?: Axe)?!(?: \\([0-9,]+ Mana\\))?");
+    }
+
+    static double channelSeconds(String message, boolean overlay) {
+        if (!overlay) return -1;
+        var match = CHANNEL.matcher(plain(message));
+        if (!match.find()) return -1;
+        double seconds = Double.parseDouble(match.group(1));
+        return seconds >= 0 && seconds <= 3 ? seconds : -1;
+    }
+
+    static boolean hypixelCastSound(String sound) {
+        return "hypixel_skyblock:mob.wolf_howl1".equals(sound)
+            || "hypixel_skyblock:mob.wolf_howl2".equals(sound);
     }
 
     static boolean cancelled(String message) { return CANCEL.matcher(plain(message)).matches(); }
