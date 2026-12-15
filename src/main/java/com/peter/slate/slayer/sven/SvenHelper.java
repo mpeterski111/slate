@@ -173,7 +173,8 @@ public final class SvenHelper {
         if (!config.shurikenAlert || !active(client) || client.level != level || boss == null || boss.isRemoved()
             || !boss.isAlive() || !SHURIKEN.visible() || MinecraftGuiAccess.hudHidden(client)
             || MinecraftGuiAccess.screen(client) instanceof SlateHudScreen) return;
-        String text = "Your boss is shurikened";
+        String text = config.shurikenText;
+        if (text == null || text.isBlank()) return;
         float scale = (float) Math.min(config.shurikenScale,
             Math.max(1, graphics.guiWidth() - 16) / (double) Math.max(1, client.font.width(text)));
         graphics.pose().pushMatrix();
@@ -300,7 +301,11 @@ public final class SvenHelper {
             .description("Draws a line from your crosshair to the selected boss or possessed wolf, using the target color."));
         module.add(new GuiSetting.Toggle("shuriken-alert", "Shuriken alert", () -> config.shurikenAlert,
             value -> { config.shurikenAlert = value; if (!value) SHURIKEN.clear(); config.save(); })
-            .description("Shows 'Your boss is shurikened' for two seconds when the blue Shuriken marker appears on your boss."));
+            .description("Shows your custom text for two seconds when the blue Shuriken marker appears on your boss."));
+        module.add(new GuiSetting.Text("shuriken-text", "Shuriken text", false, 160, () -> config.shurikenText,
+            value -> { config.shurikenText = value; config.save(); })
+            .description("Choose the message shown when your boss is shurikened. Leave blank to hide the title.")
+            .visibleWhen(() -> config.shurikenAlert));
         module.add(new GuiSetting.Number("shuriken-scale", "Shuriken title size", 0.5, 4, false, "x", () -> config.shurikenScale,
             value -> { config.shurikenScale = value; config.save(); }).visibleWhen(() -> config.shurikenAlert));
         module.add(new GuiSetting.Color("shuriken-color", "Shuriken title color", () -> 0xFF000000 | config.shurikenRgb,

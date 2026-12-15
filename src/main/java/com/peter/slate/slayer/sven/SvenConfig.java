@@ -19,6 +19,7 @@ public final class SvenConfig {
     public boolean label = true;
     public boolean showTracer;
     public boolean shurikenAlert = true;
+    public String shurikenText = "Your boss is shurikened";
     public double shurikenScale = 1.5;
     public int shurikenRgb = 0x55FFFF;
     public boolean hideUnpossessed;
