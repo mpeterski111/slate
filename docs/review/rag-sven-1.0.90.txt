@@ -1,0 +1,51 @@
+slate 1.0.90 - december 15, 2026
+
+rag timer (3ae6164)
+- Recognizes hypixel_skyblock:mob.wolf_howl1 and wolf_howl2 at the cast pitch,
+  alongside the existing vanilla adult wolf death variants.
+- Reads the mana-use actionbar and CASTING IN countdown. Late countdown updates
+  retain the remaining channel time instead of starting another three seconds.
+- Repeated right-click cooldown errors cannot cancel an acknowledged channel;
+  errors from another held weapon cannot reject the pending Rag cast.
+- A confirmed cast still requires a recent local attempt/server channel and a
+  nearby cast cue. Unconfirmed channels never fabricate an active strength buff.
+  Duplicate cues cannot extend the ten-second timer. Existing scale, position,
+  colors, label and millisecond preferences are preserved.
+
+sven helper (93b44c9)
+- Show tracer draws a camera-relative line to the selected owned boss or
+  possessed wolf. It uses the existing target color and no-depth line pipeline,
+  without entity glow, and works with labels/highlighting turned off.
+  It defaults off, and stops when selection is unknown or the entity is gone.
+- Shuriken alert shows "Your boss is shurikened" for two seconds, with its own
+  title size and color, after a local FAKE_SHURIKEN use and a new cyan star on
+  the tracked own T5 Sven boss. It defaults on with the helper enabled.
+- Throws alone, already-tagged bosses, unrelated bosses and expired attempts
+  cannot trigger the title. Ambiguous standalone status tags are skipped.
+  Death, world change, disconnect and module disable discard pending state.
+- The server marker proves the boss is tagged; it does not identify the owner
+  of simultaneous projectiles. The alert correlates the new marker with your
+  own throw within three seconds. It sends no attacks or chat commands.
+
+validation
+- Focused Rag/Sven/geometry checks passed, followed by clean builds and all 32
+  verification tasks on both Minecraft 26.2 and 26.3. No Minecraft launch.
+- Regression coverage includes both custom howl IDs, wrong pitch/distance,
+  mana/channel acknowledgement, late swaps, repeats and rejected casts;
+  shuriken hit/miss/expiry/boss changes, styled and legacy cyan stars, saved
+  preferences, and invalid/degenerate tracer geometry.
+- Required classes, exact Minecraft dependency, mod ID/version and copied JAR
+  SHA256 were verified. Only the newest two supported JARs remain in releases;
+  previous releases were archived outside the checkout.
+- The release commit brings the first-parent count to 112, matching Gradle's
+  automatic version 1.0.90. In-game rendering/hit behavior needs play testing.
+
+reference observations (independent implementation)
+https://github.com/Noamm9/NoammAddons/blob/multiversion/src/main/kotlin/com/github/noamm9/features/impl/dungeon/Ragnarock.kt
+https://github.com/SkyHanniStudios/SkyHanni/blob/beta/src/main/java/at/hannibal2/skyhanni/features/itemabilities/abilitycooldown/ItemAbilityCooldown.kt
+https://github.com/SkyHanniStudios/SkyHanni/blob/beta/src/main/java/at/hannibal2/skyhanni/features/combat/damageindicator/DamageIndicatorManager.kt
+https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/blob/master/items/FAKE_SHURIKEN.json
+
+release SHA256
+slate-mc26.2-1.0.90.jar 8F8858F7E38F1377EF88991A2945B3046C40FD22C9DC91B9DD1EB74E79DBBB3D
+slate-mc26.3-1.0.90.jar 849A265C67DCB01BFE6B90996A2011DD879806028905235C9A55B242830F4E47
