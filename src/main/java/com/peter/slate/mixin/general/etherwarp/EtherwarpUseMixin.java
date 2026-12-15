@@ -13,5 +13,6 @@ public abstract class EtherwarpUseMixin {
     private void slate$trackTeleportUse(CallbackInfo ci) {
         EtherwarpHelper.onUse();
         com.peter.slate.general.ragtimer.RagTimer.onUse();
+        com.peter.slate.slayer.sven.SvenHelper.onShurikenUse();
     }
 }

@@ -5,6 +5,7 @@ import com.carnage.modernui.core.GuiSetting;
 import com.peter.slate.CpsColorPickerScreen;
 import com.peter.slate.MinecraftGuiAccess;
 import com.peter.slate.MinecraftVersionCompat;
+import com.peter.slate.SlateHudScreen;
 import com.peter.slate.dungeons.starmob.StarMobBoxes;
 import com.peter.slate.dungeons.starmob.StarMobRenderTypes;
 import com.peter.slate.general.input.ToggleKey;
@@ -15,6 +16,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
@@ -24,7 +27,9 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,6 +41,7 @@ import java.util.Map;
 public final class SvenHelper {
     private record ChiefBody(Wolf wolf, SvenNames.Chief type) { }
     private static final SvenTargetTracker TRACKER = new SvenTargetTracker();
+    private static final SvenShurikenState SHURIKEN = new SvenShurikenState(System::nanoTime);
     private static final Map<Integer, ChiefBody> chiefs = new HashMap<>();
     private static final Map<Integer, Integer> chiefTags = new HashMap<>();
     private static ClientLevel level;
@@ -71,11 +77,12 @@ public final class SvenHelper {
         chiefs.clear();
         chiefTags.clear();
         TRACKER.clear();
+        SHURIKEN.clear();
         scanTick = 0;
     }
 
     private static boolean active(Minecraft client) {
-        if (!SvenConfig.get().enabled || client.level == null || client.player == null) return false;
+        if (!SvenConfig.get().enabled || client.level == null || client.player == null || client.player.isDeadOrDying()) return false;
         var sidebar = client.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
         return sidebar != null && SvenNames.clean(sidebar.getDisplayName().getString()).toUpperCase(Locale.ROOT).contains("SKYBLOCK");
     }
@@ -151,6 +158,38 @@ public final class SvenHelper {
             }
             if (attached != -1) chiefTags.put(tag.getId(), attached);
         }
+        boolean marked = bossTag != null && SvenShurikenCues.marker(bossTag.getCustomName());
+        if (!marked) for (ArmorStand tag : tags) {
+            if (!SvenShurikenCues.marker(tag.getCustomName()) || !tagOf(boss, tag)) continue;
+            // Standalone status tags must resolve to this body, without guessing in a crowd.
+            if (bodyOf(tag, wolves, -1) == boss) { marked = true; break; }
+        }
+        if (SvenConfig.get().shurikenAlert) SHURIKEN.update(boss.getId(), marked);
+        else SHURIKEN.clear();
+    }
+
+    public static void onShurikenUse() {
+        Minecraft client = Minecraft.getInstance();
+        if (!active(client) || !SvenConfig.get().shurikenAlert || MinecraftGuiAccess.screen(client) != null
+            || !client.isWindowActive() || boss == null || boss.isRemoved() || !boss.isAlive()) return;
+        var data = client.player.getMainHandItem().get(DataComponents.CUSTOM_DATA);
+        if (data != null && SvenShurikenCues.item(data.copyTag())) SHURIKEN.arm(boss.getId());
+    }
+
+    public static void renderAlerts(GuiGraphicsExtractor graphics, Minecraft client) {
+        var config = SvenConfig.get();
+        if (!config.shurikenAlert || !active(client) || client.level != level || boss == null || boss.isRemoved()
+            || !boss.isAlive() || !SHURIKEN.visible() || MinecraftGuiAccess.hudHidden(client)
+            || MinecraftGuiAccess.screen(client) instanceof SlateHudScreen) return;
+        String text = "Your boss is shurikened";
+        float scale = (float) Math.min(config.shurikenScale,
+            Math.max(1, graphics.guiWidth() - 16) / (double) Math.max(1, client.font.width(text)));
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(graphics.guiWidth() / 2f, graphics.guiHeight() * 0.3f);
+        graphics.pose().scale(scale, scale);
+        graphics.text(client.font, text, -client.font.width(text) / 2, -client.font.lineHeight / 2,
+            0xFF000000 | config.shurikenRgb, true);
+        graphics.pose().popMatrix();
     }
 
     /** Rendering only: hidden wolves remain in the world and can still be tracked. */
@@ -210,6 +249,16 @@ public final class SvenHelper {
         int color = 0xFF000000 | config.colorRgb;
         var pose = context.poseStack();
         float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        if (target != null && config.showTracer) {
+            var forward = new Vector3f(0, 0, -0.2f).rotate(camera.orientation);
+            Vec3 from = new Vec3(forward.x, forward.y, forward.z);
+            Vec3 to = target.getBoundingBox().getCenter()
+                .add(target.getPosition(partial).subtract(target.position())).subtract(camera.pos);
+            context.submitNodeCollector().submitCustomGeometry(pose, StarMobRenderTypes.OUTLINE,
+                (matrix, vertices) -> StarMobBoxes.line(matrix, vertices, from, to, 0xFF000000, 4));
+            context.submitNodeCollector().submitCustomGeometry(pose, StarMobRenderTypes.OUTLINE,
+                (matrix, vertices) -> StarMobBoxes.line(matrix, vertices, from, to, color, 2));
+        }
         if (target != null && config.outline) {
             var style = SlayerHighlightStyle.from(config.highlightStyle);
             var box = target.getBoundingBox().move(target.getPosition(partial).subtract(target.position())).inflate(config.outlinePadding)
@@ -254,6 +303,19 @@ public final class SvenHelper {
             .visibleWhen(() -> config.outline && SlayerHighlightStyle.from(config.highlightStyle).filled));
         module.add(new GuiSetting.Toggle("label", "Target label", () -> config.label,
             value -> { config.label = value; config.save(); }));
+        module.add(new GuiSetting.Toggle("tracer", "Show tracer", () -> config.showTracer,
+            value -> { config.showTracer = value; config.save(); })
+            .description("Draws a line from your crosshair to the selected boss or possessed wolf, using the target color."));
+        module.add(new GuiSetting.Toggle("shuriken-alert", "Shuriken alert", () -> config.shurikenAlert,
+            value -> { config.shurikenAlert = value; if (!value) SHURIKEN.clear(); config.save(); })
+            .description("Shows 'Your boss is shurikened' for two seconds when a new boss marker confirms your throw."));
+        module.add(new GuiSetting.Number("shuriken-scale", "Shuriken title size", 0.5, 4, false, "x", () -> config.shurikenScale,
+            value -> { config.shurikenScale = value; config.save(); }).visibleWhen(() -> config.shurikenAlert));
+        module.add(new GuiSetting.Color("shuriken-color", "Shuriken title color", () -> 0xFF000000 | config.shurikenRgb,
+            value -> { config.shurikenRgb = value & 0xFFFFFF; config.save(); })
+            .withPicker(() -> MinecraftGuiAccess.setScreen(Minecraft.getInstance(), new CpsColorPickerScreen(parent,
+                "Shuriken Title Color", () -> config.shurikenRgb, value -> config.shurikenRgb = value & 0xFFFFFF, config::save)))
+            .visibleWhen(() -> config.shurikenAlert));
         module.add(new GuiSetting.Toggle("hide-unpossessed", "Hide unpossessed wolves", () -> config.hideUnpossessed,
             value -> { config.hideUnpossessed = value; config.save(); }));
         module.add(new GuiSetting.Number("width", "Outline width", 1, 10, false, "", () -> config.lineWidth,

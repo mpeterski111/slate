@@ -79,6 +79,15 @@ public final class StarMobChecks {
         check(points.isEmpty(), "inside a box cannot fill the entire camera");
         StarMobBoxes.fillVisible(new PoseStack().last(), recorder, facing, 0x0000FF00);
         check(points.isEmpty(), "zero-opacity fill emits no geometry");
+        StarMobBoxes.line(new PoseStack().last(), recorder, new Vec3(0, 0, -0.2), new Vec3(3, 4, 5), 0xFF55FFFF, 3);
+        check(points.size() == 2, "tracer is one line with two endpoints");
+        check(Math.abs(points.get(0)[2] + 0.2f) < 0.00001 && points.get(1)[0] == 3
+            && points.get(1)[1] == 4 && points.get(1)[2] == 5, "tracer preserves camera-relative endpoints");
+        points.clear();
+        StarMobBoxes.line(new PoseStack().last(), recorder, Vec3.ZERO, Vec3.ZERO, 0xFFFFFFFF, 3);
+        StarMobBoxes.line(new PoseStack().last(), recorder, new Vec3(Double.NaN, 0, 0), Vec3.ZERO, 0xFFFFFFFF, 3);
+        StarMobBoxes.line(new PoseStack().last(), recorder, Vec3.ZERO, new Vec3(0, 0, 1), 0x00FFFFFF, 3);
+        check(points.isEmpty(), "invalid, degenerate and invisible tracers emit no vertices");
         System.out.println("Star Mob ESP detection and geometry checks passed.");
     }
 

@@ -3,6 +3,7 @@ package com.peter.slate.dungeons.starmob;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** Box geometry for the dedicated no-depth pipelines; never uses Minecraft's glow pass. */
 public final class StarMobBoxes {
@@ -16,6 +17,19 @@ public final class StarMobBoxes {
     };
 
     private StarMobBoxes() { }
+
+    public static void line(PoseStack.Pose pose, VertexConsumer vertices, Vec3 from, Vec3 to, int color, float width) {
+        if (!Double.isFinite(from.x + from.y + from.z + to.x + to.y + to.z)
+            || !Float.isFinite(width) || width <= 0 || (color >>> 24) == 0) return;
+        Vec3 direction = to.subtract(from);
+        if (direction.lengthSqr() < 1.0E-10) return;
+        direction = direction.normalize();
+        float dx = (float) direction.x, dy = (float) direction.y, dz = (float) direction.z;
+        vertices.addVertex(pose.pose(), (float) from.x, (float) from.y, (float) from.z)
+            .setColor(color).setNormal(pose, dx, dy, dz).setLineWidth(width);
+        vertices.addVertex(pose.pose(), (float) to.x, (float) to.y, (float) to.z)
+            .setColor(color).setNormal(pose, dx, dy, dz).setLineWidth(width);
+    }
 
     public static void outline(PoseStack.Pose pose, VertexConsumer vertices, AABB box, int color, float width) {
         for (int[] edge : EDGES) {

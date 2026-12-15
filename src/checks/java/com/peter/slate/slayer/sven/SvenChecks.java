@@ -34,6 +34,7 @@ public final class SvenChecks {
 
     public static void main(String[] args) {
         visibilityAndFill();
+        shuriken();
         visibilityHook();
         names();
         overlappingBoss();
@@ -87,6 +88,53 @@ public final class SvenChecks {
         check(SvenParticleCue.read(new ClientboundLevelParticlesPacket(ParticleTypes.FLAME, false, false,
             2, 3, 4, 0, 0, 0, 0, 2)) == null, "other attack and cosmetic particles ignored");
         System.out.println("Sven ownership, possession transitions, target selection and particle packet checks passed.");
+    }
+
+    private static void shuriken() {
+        var clock = new java.util.concurrent.atomic.AtomicLong();
+        var state = new SvenShurikenState(clock::get);
+        state.update(100, false);
+        state.arm(100);
+        check(!state.visible(), "a throw alone cannot claim a hit");
+        clock.set(500_000_000L);
+        state.update(100, true);
+        check(state.visible(), "new server marker after own throw shows alert");
+        clock.set(2_500_000_000L);
+        check(!state.visible(), "title ends after two seconds");
+        state.update(100, true);
+        state.arm(100);
+        check(!state.visible(), "duplicate marker/throw cannot extend title");
+        state.update(101, true);
+        state.arm(101);
+        state.update(101, true);
+        check(!state.visible(), "already marked boss cannot claim a fresh hit");
+        state.update(102, false);
+        state.arm(102);
+        state.update(103, true);
+        check(!state.visible(), "throw cannot carry over to another boss");
+        state.update(104, false);
+        state.arm(104);
+        clock.addAndGet(3_000_000_000L);
+        state.update(104, true);
+        check(!state.visible(), "late/unrelated marker ignored after throw expires");
+        state.clear();
+        state.arm(104);
+        state.clear();
+        state.update(104, true);
+        check(!state.visible(), "disable, death and disconnect discard pending throws");
+        var item = new net.minecraft.nbt.CompoundTag();
+        item.putString("id", "FAKE_SHURIKEN");
+        check(SvenShurikenCues.item(item), "actual Extremely Real Shuriken item ID");
+        item.putString("id", "RAGNAROCK_AXE");
+        check(!SvenShurikenCues.item(item) && !SvenShurikenCues.item(null), "other uses cannot arm shuriken alert");
+        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§b✯ Packmaster Soul")), "legacy cyan server marker");
+        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.empty()
+            .append(net.minecraft.network.chat.Component.literal("✯").withColor(0x55FFFF))), "component-style cyan server marker");
+        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("✯ Packmaster Soul")), "white decorative star ignored");
+        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("✯").withColor(0xFFAA00)), "gold star ignored");
+        var config = new com.google.gson.Gson().fromJson("{\"enabled\":true,\"label\":false}", SvenConfig.class);
+        check(config.shurikenAlert && config.shurikenScale == 1.5 && !config.showTracer && !config.label,
+            "new settings have defaults without changing saved preferences");
     }
 
     private static void names() {

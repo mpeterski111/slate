@@ -17,6 +17,10 @@ public final class SvenConfig {
     public String highlightStyle = "Outline";
     public double fillOpacity = 25;
     public boolean label = true;
+    public boolean showTracer;
+    public boolean shurikenAlert = true;
+    public double shurikenScale = 1.5;
+    public int shurikenRgb = 0x55FFFF;
     public boolean hideUnpossessed;
     public int colorRgb = 0x55FF55;
     public double lineWidth = 4;
@@ -35,6 +39,8 @@ public final class SvenConfig {
             instance.lineWidth = Double.isFinite(instance.lineWidth) ? Math.clamp(instance.lineWidth, 1, 10) : 4;
             instance.outlinePadding = Double.isFinite(instance.outlinePadding) ? Math.clamp(instance.outlinePadding, 0.04, 0.5) : 0.18;
             instance.colorRgb &= 0xFFFFFF;
+            instance.shurikenRgb &= 0xFFFFFF;
+            instance.shurikenScale = Double.isFinite(instance.shurikenScale) ? Math.clamp(instance.shurikenScale, 0.5, 4) : 1.5;
             instance.highlightStyle = SlayerHighlightStyle.from(instance.highlightStyle).label;
             instance.fillOpacity = Double.isFinite(instance.fillOpacity) ? Math.clamp(instance.fillOpacity, 0, 100) : 25;
         }
