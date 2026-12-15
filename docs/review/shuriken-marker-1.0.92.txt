@@ -1,0 +1,37 @@
+slate 1.0.92 - december 15, 2026
+source: eaa881d (fix shuriken alerts from the boss marker)
+
+The prior alert could miss an already-shurikened owned boss because it only
+recognized the legacy U+272F star and also required a captured local item-use
+attempt within three seconds. Detection now reads the server's cyan marker
+directly on the tracked owned boss, including the modern U+E01A stats-font
+icon. The active local Hypixel pack's default font maps this icon through
+hypixel_skyblock:gui/stats.png; no external pack assets are redistributed.
+
+Legacy formatting, bold codes, styled/nested components, native boss names
+and associated boss name tags are supported. White/gold stars remain ignored.
+Ownership checks and ambiguous standalone-tag rejection stay in place.
+An existing blue marker discovered late also triggers the title. The obsolete
+right-click hook, item-ID gate and input timeout have been removed.
+
+The existing 'Your boss is shurikened' title lasts two seconds, once per boss.
+Repeated metadata updates and transient missing tags cannot extend/repeat it.
+New bosses, disable, world changes and death clear the previous notification.
+Title scale/color and all existing preferences are preserved. The notification
+reports your boss's status regardless of which player applied the shuriken.
+
+validation
+- Focused Sven regressions passed, then clean 26.2 and 26.3 builds each passed
+  all 32 verification tasks. No Minecraft launch or live gameplay test.
+- Cases cover modern glyphs beside boss health, root/nested color styles,
+  legacy resets/bold, missing input, delayed/already-tagged discovery, repeated
+  metadata and boss changes, with existing ownership/possession regressions.
+- Exact mod ID, version, Minecraft dependency and required classes verified
+  in both packaged JARs; release copies match the checked SHA256 values.
+- Only the newest supported JARs remain in releases. Earlier artifacts were
+  backed up outside the checkout. Release commit first-parent count 114
+  matches Gradle's automatic 1.0.92 version.
+
+SHA256
+slate-mc26.2-1.0.92.jar A0D774A3F366319D07D72B84D20B086C0750CAA49DD8E3F042D017EB71FB538B
+slate-mc26.3-1.0.92.jar 0108877D7139092BC9D6FA69EB7E70C44FDC29DAC1FE6E37B2601E68615356D4
