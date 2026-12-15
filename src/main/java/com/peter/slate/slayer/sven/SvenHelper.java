@@ -17,7 +17,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
@@ -158,7 +157,8 @@ public final class SvenHelper {
             }
             if (attached != -1) chiefTags.put(tag.getId(), attached);
         }
-        boolean marked = bossTag != null && SvenShurikenCues.marker(bossTag.getCustomName());
+        boolean marked = SvenShurikenCues.marker(boss.getCustomName())
+            || (bossTag != null && SvenShurikenCues.marker(bossTag.getCustomName()));
         if (!marked) for (ArmorStand tag : tags) {
             if (!SvenShurikenCues.marker(tag.getCustomName()) || !tagOf(boss, tag)) continue;
             // Standalone status tags must resolve to this body, without guessing in a crowd.
@@ -166,14 +166,6 @@ public final class SvenHelper {
         }
         if (SvenConfig.get().shurikenAlert) SHURIKEN.update(boss.getId(), marked);
         else SHURIKEN.clear();
-    }
-
-    public static void onShurikenUse() {
-        Minecraft client = Minecraft.getInstance();
-        if (!active(client) || !SvenConfig.get().shurikenAlert || MinecraftGuiAccess.screen(client) != null
-            || !client.isWindowActive() || boss == null || boss.isRemoved() || !boss.isAlive()) return;
-        var data = client.player.getMainHandItem().get(DataComponents.CUSTOM_DATA);
-        if (data != null && SvenShurikenCues.item(data.copyTag())) SHURIKEN.arm(boss.getId());
     }
 
     public static void renderAlerts(GuiGraphicsExtractor graphics, Minecraft client) {
@@ -308,7 +300,7 @@ public final class SvenHelper {
             .description("Draws a line from your crosshair to the selected boss or possessed wolf, using the target color."));
         module.add(new GuiSetting.Toggle("shuriken-alert", "Shuriken alert", () -> config.shurikenAlert,
             value -> { config.shurikenAlert = value; if (!value) SHURIKEN.clear(); config.save(); })
-            .description("Shows 'Your boss is shurikened' for two seconds when a new boss marker confirms your throw."));
+            .description("Shows 'Your boss is shurikened' for two seconds when the blue Shuriken marker appears on your boss."));
         module.add(new GuiSetting.Number("shuriken-scale", "Shuriken title size", 0.5, 4, false, "x", () -> config.shurikenScale,
             value -> { config.shurikenScale = value; config.save(); }).visibleWhen(() -> config.shurikenAlert));
         module.add(new GuiSetting.Color("shuriken-color", "Shuriken title color", () -> 0xFF000000 | config.shurikenRgb,

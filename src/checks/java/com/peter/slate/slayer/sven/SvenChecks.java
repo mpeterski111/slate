@@ -94,42 +94,44 @@ public final class SvenChecks {
         var clock = new java.util.concurrent.atomic.AtomicLong();
         var state = new SvenShurikenState(clock::get);
         state.update(100, false);
-        state.arm(100);
-        check(!state.visible(), "a throw alone cannot claim a hit");
+        check(!state.visible(), "an unmarked boss cannot claim a hit");
         clock.set(500_000_000L);
         state.update(100, true);
-        check(state.visible(), "new server marker after own throw shows alert");
+        check(state.visible(), "server marker triggers even when the input hook missed the throw");
         clock.set(2_500_000_000L);
         check(!state.visible(), "title ends after two seconds");
         state.update(100, true);
-        state.arm(100);
-        check(!state.visible(), "duplicate marker/throw cannot extend title");
+        check(!state.visible(), "duplicate marker cannot extend title");
+        state.update(100, false);
+        state.update(100, true);
+        check(!state.visible(), "temporary missing metadata cannot spam the same boss alert");
         state.update(101, true);
-        state.arm(101);
-        state.update(101, true);
-        check(!state.visible(), "already marked boss cannot claim a fresh hit");
+        check(state.visible(), "boss first discovered already tagged still reports its actual status");
         state.update(102, false);
-        state.arm(102);
-        state.update(103, true);
-        check(!state.visible(), "throw cannot carry over to another boss");
+        check(!state.visible(), "unmarked new boss cannot inherit old title");
         state.update(104, false);
-        state.arm(104);
-        clock.addAndGet(3_000_000_000L);
+        clock.addAndGet(5_000_000_000L);
         state.update(104, true);
-        check(!state.visible(), "late/unrelated marker ignored after throw expires");
-        state.clear();
-        state.arm(104);
-        state.clear();
+        check(state.visible(), "slow hit confirmation is not discarded by an arbitrary input deadline");
+        state.update(-1, true);
+        check(!state.visible(), "marker without a tracked own boss cannot trigger");
         state.update(104, true);
-        check(!state.visible(), "disable, death and disconnect discard pending throws");
-        var item = new net.minecraft.nbt.CompoundTag();
-        item.putString("id", "FAKE_SHURIKEN");
-        check(SvenShurikenCues.item(item), "actual Extremely Real Shuriken item ID");
-        item.putString("id", "RAGNAROCK_AXE");
-        check(!SvenShurikenCues.item(item) && !SvenShurikenCues.item(null), "other uses cannot arm shuriken alert");
+        state.clear();
+        check(!state.visible(), "disable, death and disconnect discard title");
         check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§b✯ Packmaster Soul")), "legacy cyan server marker");
         check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.empty()
             .append(net.minecraft.network.chat.Component.literal("✯").withColor(0x55FFFF))), "component-style cyan server marker");
+        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§a48.9M/60M❤ §b\uE01A")),
+            "modern Hypixel stats-font icon beside boss health");
+        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.empty()
+            .append(net.minecraft.network.chat.Component.literal("[Lv512] Packmaster Soul 48.9M/60M❤ "))
+            .append(net.minecraft.network.chat.Component.literal("\uE01A").withColor(0x55FFFF))), "styled modern glyph");
+        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("\uE01A").withColor(0x55FFFF)),
+            "root-style modern glyph");
+        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§B§l\uE01A")), "legacy color with bold formatting");
+        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§bprefix §r✯")), "color reset removes cyan marker status");
+        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("\uE01A")), "uncolored modern glyph ignored");
+        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§6\uE01A")), "non-cyan modern glyph ignored");
         check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("✯ Packmaster Soul")), "white decorative star ignored");
         check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("✯").withColor(0xFFAA00)), "gold star ignored");
         var config = new com.google.gson.Gson().fromJson("{\"enabled\":true,\"label\":false}", SvenConfig.class);
