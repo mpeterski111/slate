@@ -254,6 +254,7 @@ final class SlateGuiAdapter implements ClientGuiAdapter {
         modules.add(com.peter.slate.dungeons.etherwarpfix.EtherwarpFix.module());
         modules.add(com.peter.slate.general.fullbright.Fullbright.module());
         modules.add(com.peter.slate.slayer.sven.SvenHelper.module(screen));
+        modules.add(com.peter.slate.slayer.shuriken.ShurikenAlert.module(screen));
         modules.add(com.peter.slate.slayer.miniboss.SlayerMinibossEsp.module(screen));
         modules.add(com.peter.slate.slayer.bossspawn.SlayerBossSpawned.module(screen));
         modules.add(com.peter.slate.slayer.bossspawn.SlayerBossSpawned.minibossModule(screen));

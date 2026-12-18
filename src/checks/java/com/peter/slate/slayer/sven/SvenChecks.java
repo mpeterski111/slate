@@ -34,7 +34,6 @@ public final class SvenChecks {
 
     public static void main(String[] args) {
         visibilityAndFill();
-        shuriken();
         visibilityHook();
         names();
         overlappingBoss();
@@ -88,55 +87,6 @@ public final class SvenChecks {
         check(SvenParticleCue.read(new ClientboundLevelParticlesPacket(ParticleTypes.FLAME, false, false,
             2, 3, 4, 0, 0, 0, 0, 2)) == null, "other attack and cosmetic particles ignored");
         System.out.println("Sven ownership, possession transitions, target selection and particle packet checks passed.");
-    }
-
-    private static void shuriken() {
-        var clock = new java.util.concurrent.atomic.AtomicLong();
-        var state = new SvenShurikenState(clock::get);
-        state.update(100, false);
-        check(!state.visible(), "an unmarked boss cannot claim a hit");
-        clock.set(500_000_000L);
-        state.update(100, true);
-        check(state.visible(), "server marker triggers even when the input hook missed the throw");
-        clock.set(2_500_000_000L);
-        check(!state.visible(), "title ends after two seconds");
-        state.update(100, true);
-        check(!state.visible(), "duplicate marker cannot extend title");
-        state.update(100, false);
-        state.update(100, true);
-        check(!state.visible(), "temporary missing metadata cannot spam the same boss alert");
-        state.update(101, true);
-        check(state.visible(), "boss first discovered already tagged still reports its actual status");
-        state.update(102, false);
-        check(!state.visible(), "unmarked new boss cannot inherit old title");
-        state.update(104, false);
-        clock.addAndGet(5_000_000_000L);
-        state.update(104, true);
-        check(state.visible(), "slow hit confirmation is not discarded by an arbitrary input deadline");
-        state.update(-1, true);
-        check(!state.visible(), "marker without a tracked own boss cannot trigger");
-        state.update(104, true);
-        state.clear();
-        check(!state.visible(), "disable, death and disconnect discard title");
-        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§b✯ Packmaster Soul")), "legacy cyan server marker");
-        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.empty()
-            .append(net.minecraft.network.chat.Component.literal("✯").withColor(0x55FFFF))), "component-style cyan server marker");
-        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§a48.9M/60M❤ §b\uE01A")),
-            "modern Hypixel stats-font icon beside boss health");
-        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.empty()
-            .append(net.minecraft.network.chat.Component.literal("[Lv512] Packmaster Soul 48.9M/60M❤ "))
-            .append(net.minecraft.network.chat.Component.literal("\uE01A").withColor(0x55FFFF))), "styled modern glyph");
-        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("\uE01A").withColor(0x55FFFF)),
-            "root-style modern glyph");
-        check(SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§B§l\uE01A")), "legacy color with bold formatting");
-        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§bprefix §r✯")), "color reset removes cyan marker status");
-        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("\uE01A")), "uncolored modern glyph ignored");
-        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("§6\uE01A")), "non-cyan modern glyph ignored");
-        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("✯ Packmaster Soul")), "white decorative star ignored");
-        check(!SvenShurikenCues.marker(net.minecraft.network.chat.Component.literal("✯").withColor(0xFFAA00)), "gold star ignored");
-        var config = new com.google.gson.Gson().fromJson("{\"enabled\":true,\"label\":false}", SvenConfig.class);
-        check(config.shurikenAlert && config.shurikenScale == 1.5 && !config.showTracer && !config.label,
-            "new settings have defaults without changing saved preferences");
     }
 
     private static void names() {

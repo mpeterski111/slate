@@ -38,7 +38,7 @@ public abstract class AutoclickerHudMixin {
         com.peter.slate.general.chatalerts.CustomChatAlerts.render(graphics, minecraft);
         com.peter.slate.general.ragtimer.RagTimer.render(graphics, minecraft);
         com.peter.slate.slayer.bossspawn.SlayerBossSpawned.render(graphics, minecraft);
-        com.peter.slate.slayer.sven.SvenHelper.renderAlerts(graphics, minecraft);
+        com.peter.slate.slayer.shuriken.ShurikenAlert.render(graphics, minecraft);
         CpsCounterConfig config = CpsCounterConfig.get();
         if (!config.enabled || MinecraftGuiAccess.hudHidden(minecraft)
             || minecraft.player == null || MinecraftGuiAccess.screen(minecraft) instanceof SlateHudScreen) return;

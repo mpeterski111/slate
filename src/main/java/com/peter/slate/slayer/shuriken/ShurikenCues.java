@@ -1,12 +1,12 @@
-package com.peter.slate.slayer.sven;
+package com.peter.slate.slayer.shuriken;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import java.util.Optional;
 
-final class SvenShurikenCues {
-    private SvenShurikenCues() { }
+final class ShurikenCues {
+    private ShurikenCues() { }
 
     static boolean marker(Component name) {
         if (name == null) return false;

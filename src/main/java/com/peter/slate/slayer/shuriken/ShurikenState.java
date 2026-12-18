@@ -1,15 +1,15 @@
-package com.peter.slate.slayer.sven;
+package com.peter.slate.slayer.shuriken;
 
 import java.util.function.LongSupplier;
 
 /** Reports the authoritative server marker once per tracked owned boss. */
-final class SvenShurikenState {
+final class ShurikenState {
     private final LongSupplier clock;
     private int boss = -1;
     private boolean notified;
     private long titleUntil;
 
-    SvenShurikenState(LongSupplier clock) { this.clock = clock; }
+    ShurikenState(LongSupplier clock) { this.clock = clock; }
 
     void update(int id, boolean hasMarker) {
         if (id < 0) { clear(); return; }

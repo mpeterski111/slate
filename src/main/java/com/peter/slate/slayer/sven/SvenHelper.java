@@ -40,7 +40,6 @@ import java.util.Map;
 public final class SvenHelper {
     private record ChiefBody(Wolf wolf, SvenNames.Chief type) { }
     private static final SvenTargetTracker TRACKER = new SvenTargetTracker();
-    private static final SvenShurikenState SHURIKEN = new SvenShurikenState(System::nanoTime);
     private static final Map<Integer, ChiefBody> chiefs = new HashMap<>();
     private static final Map<Integer, Integer> chiefTags = new HashMap<>();
     private static ClientLevel level;
@@ -76,7 +75,6 @@ public final class SvenHelper {
         chiefs.clear();
         chiefTags.clear();
         TRACKER.clear();
-        SHURIKEN.clear();
         scanTick = 0;
     }
 
@@ -157,32 +155,6 @@ public final class SvenHelper {
             }
             if (attached != -1) chiefTags.put(tag.getId(), attached);
         }
-        boolean marked = SvenShurikenCues.marker(boss.getCustomName())
-            || (bossTag != null && SvenShurikenCues.marker(bossTag.getCustomName()));
-        if (!marked) for (ArmorStand tag : tags) {
-            if (!SvenShurikenCues.marker(tag.getCustomName()) || !tagOf(boss, tag)) continue;
-            // Standalone status tags must resolve to this body, without guessing in a crowd.
-            if (bodyOf(tag, wolves, -1) == boss) { marked = true; break; }
-        }
-        if (SvenConfig.get().shurikenAlert) SHURIKEN.update(boss.getId(), marked);
-        else SHURIKEN.clear();
-    }
-
-    public static void renderAlerts(GuiGraphicsExtractor graphics, Minecraft client) {
-        var config = SvenConfig.get();
-        if (!config.shurikenAlert || !active(client) || client.level != level || boss == null || boss.isRemoved()
-            || !boss.isAlive() || !SHURIKEN.visible() || MinecraftGuiAccess.hudHidden(client)
-            || MinecraftGuiAccess.screen(client) instanceof SlateHudScreen) return;
-        String text = config.shurikenText;
-        if (text == null || text.isBlank()) return;
-        float scale = (float) Math.min(config.shurikenScale,
-            Math.max(1, graphics.guiWidth() - 16) / (double) Math.max(1, client.font.width(text)));
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(graphics.guiWidth() / 2f, graphics.guiHeight() * 0.3f);
-        graphics.pose().scale(scale, scale);
-        graphics.text(client.font, text, -client.font.width(text) / 2, -client.font.lineHeight / 2,
-            0xFF000000 | config.shurikenRgb, true);
-        graphics.pose().popMatrix();
     }
 
     /** Rendering only: hidden wolves remain in the world and can still be tracked. */
@@ -299,20 +271,6 @@ public final class SvenHelper {
         module.add(new GuiSetting.Toggle("tracer", "Show tracer", () -> config.showTracer,
             value -> { config.showTracer = value; config.save(); })
             .description("Draws a line from your crosshair to the selected boss or possessed wolf, using the target color."));
-        module.add(new GuiSetting.Toggle("shuriken-alert", "Shuriken alert", () -> config.shurikenAlert,
-            value -> { config.shurikenAlert = value; if (!value) SHURIKEN.clear(); config.save(); })
-            .description("Shows your custom text for two seconds when the blue Shuriken marker appears on your boss."));
-        module.add(new GuiSetting.Text("shuriken-text", "Shuriken text", false, 160, () -> config.shurikenText,
-            value -> { config.shurikenText = value; config.save(); })
-            .description("Choose the message shown when your boss is shurikened. Leave blank to hide the title.")
-            .visibleWhen(() -> config.shurikenAlert));
-        module.add(new GuiSetting.Number("shuriken-scale", "Shuriken title size", 0.5, 4, false, "x", () -> config.shurikenScale,
-            value -> { config.shurikenScale = value; config.save(); }).visibleWhen(() -> config.shurikenAlert));
-        module.add(new GuiSetting.Color("shuriken-color", "Shuriken title color", () -> 0xFF000000 | config.shurikenRgb,
-            value -> { config.shurikenRgb = value & 0xFFFFFF; config.save(); })
-            .withPicker(() -> MinecraftGuiAccess.setScreen(Minecraft.getInstance(), new CpsColorPickerScreen(parent,
-                "Shuriken Title Color", () -> config.shurikenRgb, value -> config.shurikenRgb = value & 0xFFFFFF, config::save)))
-            .visibleWhen(() -> config.shurikenAlert));
         module.add(new GuiSetting.Toggle("hide-unpossessed", "Hide unpossessed wolves", () -> config.hideUnpossessed,
             value -> { config.hideUnpossessed = value; config.save(); }));
         module.add(new GuiSetting.Number("width", "Outline width", 1, 10, false, "", () -> config.lineWidth,
