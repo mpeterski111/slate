@@ -1,0 +1,28 @@
+slate 1.0.103
+
+7bd14af refactor(project): group support packages under core
+Moves bootstrap, compat, config, integration and ui beneath core.
+The top level now contains core, dungeons, f7, general, mixin and slayer.
+Mixins retain com.peter.slate.mixin and the existing configuration entries.
+Updates references, Fabric entrypoints, bytecode-check paths and source layout
+documentation. Empty old source directories were removed without deleting
+files. Module identifiers, commands, preferences and feature logic stay the
+same. Manual feature code now imports the initializer from
+com.peter.slate.core.bootstrap.SlateClient.
+
+validation
+All 254 Java package declarations match their source paths. A comparison
+against the previous release verified unchanged bodies for all 219 production
+Java files after normalizing packages, imports and relocated references.
+Sixteen source files were moved, including both GUI-access variants.
+Clean builds and all 34 verification tasks passed on 26.2 and 26.3, including
+all 37 mixin targets and entrypoint/interface checks. Final JAR checks verify
+core classes, removal of their previous paths, Fabric entrypoints, metadata,
+and the original package and packaged classes for every registered mixin.
+Release copies match their staged SHA256. No Minecraft launch or live game
+test. Older release JARs archived outside the checkout; releases contains
+only the newest pair. First-parent count 125 gives Gradle version 1.0.103.
+
+SHA256
+slate-mc26.2-1.0.103.jar 190240B83FBD512D6452C8D1F5A7C4D568F25267965C4F9DF86296D25559FFA2
+slate-mc26.3-1.0.103.jar 15BB76A6DAD49F89AD375B66CC97918FF02EC204F9B42C007E176637C0D48941
