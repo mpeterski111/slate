@@ -2,8 +2,8 @@ package com.peter.slate.slayer.bossesp;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.peter.slate.SlateClient;
-import com.peter.slate.slayer.SlayerHighlightStyle;
+import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.slayer.common.SlayerHighlightStyle;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Files;

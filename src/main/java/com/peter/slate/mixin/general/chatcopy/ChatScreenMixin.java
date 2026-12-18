@@ -1,6 +1,6 @@
 package com.peter.slate.mixin.general.chatcopy;
 
-import com.peter.slate.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftGuiAccess;
 import net.minecraft.client.Minecraft;
 import com.peter.slate.general.chat.ChatConfig;
 import com.peter.slate.general.chat.ChatCursorState;

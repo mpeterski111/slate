@@ -2,10 +2,10 @@ package com.peter.slate.general.ragtimer;
 
 import com.carnage.modernui.core.GuiModule;
 import com.carnage.modernui.core.GuiSetting;
-import com.peter.slate.CpsColorPickerScreen;
-import com.peter.slate.MinecraftGuiAccess;
-import com.peter.slate.MinecraftVersionCompat;
-import com.peter.slate.SlateHudScreen;
+import com.peter.slate.ui.screens.CpsColorPickerScreen;
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftVersionCompat;
+import com.peter.slate.ui.screens.SlateHudScreen;
 import com.peter.slate.general.input.ToggleKey;
 import com.peter.slate.general.notifications.ToggleNotifications;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;

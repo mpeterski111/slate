@@ -1,8 +1,8 @@
 package com.peter.slate.slayer.bossesp;
 
 import com.google.gson.Gson;
-import com.peter.slate.slayer.SlayerBossNames;
-import com.peter.slate.slayer.SlayerBossNames.Family;
+import com.peter.slate.slayer.common.SlayerBossNames;
+import com.peter.slate.slayer.common.SlayerBossNames.Family;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;

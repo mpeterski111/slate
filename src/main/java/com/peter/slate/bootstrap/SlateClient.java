@@ -1,4 +1,9 @@
-package com.peter.slate;
+package com.peter.slate.bootstrap;
+
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.ui.screens.MultiChatMacrosScreen;
+import com.peter.slate.ui.screens.SlateHudScreen;
+import com.peter.slate.ui.settings.SlateConfigScreen;
 
 import com.peter.slate.dungeons.fastleap.FastLeapConfig;
 import com.peter.slate.dungeons.fastleap.FastLeapManager;

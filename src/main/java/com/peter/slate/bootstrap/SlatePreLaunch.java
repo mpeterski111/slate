@@ -1,4 +1,6 @@
-package com.peter.slate;
+package com.peter.slate.bootstrap;
+
+import com.peter.slate.config.ConfigMigration;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;

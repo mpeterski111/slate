@@ -22,14 +22,14 @@ public final class SvenChecks {
         var old = new com.google.gson.Gson().fromJson("{\"outline\":false,\"label\":false}", SvenConfig.class);
         check(!old.outline && !old.label && !old.hideUnpossessed, "existing highlight and label preferences survive");
         check("Outline".equals(old.highlightStyle) && old.fillOpacity == 25, "old config keeps outline mode by default");
-        var filled = com.peter.slate.slayer.SlayerHighlightStyle.from("Filled");
+        var filled = com.peter.slate.slayer.common.SlayerHighlightStyle.from("Filled");
         check(filled.filled && !filled.outline, "filled mode does not draw an extra outline");
-        var both = com.peter.slate.slayer.SlayerHighlightStyle.from("Both");
+        var both = com.peter.slate.slayer.common.SlayerHighlightStyle.from("Both");
         check(both.filled && both.outline, "both mode draws fill and outline");
-        check(com.peter.slate.slayer.SlayerHighlightStyle.fillColor(0x123456, 25) == 0x40123456, "configured fill opacity");
-        check(com.peter.slate.slayer.SlayerHighlightStyle.fillColor(0x123456, 0) == 0x00123456, "zero opacity is transparent");
-        check(com.peter.slate.slayer.SlayerHighlightStyle.fillColor(0x123456, 100) == 0xFF123456, "full opacity");
-        check(com.peter.slate.slayer.SlayerHighlightStyle.from(null).outline, "invalid mode falls back to outline");
+        check(com.peter.slate.slayer.common.SlayerHighlightStyle.fillColor(0x123456, 25) == 0x40123456, "configured fill opacity");
+        check(com.peter.slate.slayer.common.SlayerHighlightStyle.fillColor(0x123456, 0) == 0x00123456, "zero opacity is transparent");
+        check(com.peter.slate.slayer.common.SlayerHighlightStyle.fillColor(0x123456, 100) == 0xFF123456, "full opacity");
+        check(com.peter.slate.slayer.common.SlayerHighlightStyle.from(null).outline, "invalid mode falls back to outline");
     }
 
     public static void main(String[] args) {

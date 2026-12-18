@@ -3,8 +3,8 @@ package com.peter.slate.dungeons.highlight;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.peter.slate.MinecraftGuiAccess;
-import com.peter.slate.SlateClient;
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.bootstrap.SlateClient;
 import com.peter.slate.dungeons.starmob.StarMobBoxes;
 import com.peter.slate.dungeons.starmob.StarMobRenderTypes;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -265,7 +265,7 @@ final class HighlightController {
 
     private void feedback(String text) {
         var player = Minecraft.getInstance().player;
-        if (player != null) player.sendSystemMessage(com.peter.slate.ChatMessages.format("[slate] " + (outlineOnly ? moduleName + ": " : "") + text));
+        if (player != null) player.sendSystemMessage(com.peter.slate.general.chat.ChatMessages.format("[slate] " + (outlineOnly ? moduleName + ": " : "") + text));
     }
 
     private void reset() {

@@ -1,4 +1,4 @@
-package com.peter.slate.slayer;
+package com.peter.slate.slayer.common;
 
 import java.util.List;
 

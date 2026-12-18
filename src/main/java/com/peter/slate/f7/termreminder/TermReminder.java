@@ -1,7 +1,7 @@
 package com.peter.slate.f7.termreminder;
 
-import com.peter.slate.MinecraftGuiAccess;
-import com.peter.slate.SlateHudScreen;
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.ui.screens.SlateHudScreen;
 import com.peter.slate.general.autoclicker.CpsHud;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;

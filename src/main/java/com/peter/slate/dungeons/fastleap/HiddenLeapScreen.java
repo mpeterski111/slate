@@ -1,6 +1,6 @@
 package com.peter.slate.dungeons.fastleap;
 
-import com.peter.slate.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftGuiAccess;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;

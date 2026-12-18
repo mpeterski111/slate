@@ -1,4 +1,4 @@
-package com.peter.slate;
+package com.peter.slate.general.chat;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

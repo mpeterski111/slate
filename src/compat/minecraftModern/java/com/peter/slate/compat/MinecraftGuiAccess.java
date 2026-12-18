@@ -1,4 +1,4 @@
-package com.peter.slate;
+package com.peter.slate.compat;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;

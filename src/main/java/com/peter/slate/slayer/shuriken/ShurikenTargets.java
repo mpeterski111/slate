@@ -1,6 +1,6 @@
 package com.peter.slate.slayer.shuriken;
 
-import com.peter.slate.slayer.SlayerBossNames;
+import com.peter.slate.slayer.common.SlayerBossNames;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;

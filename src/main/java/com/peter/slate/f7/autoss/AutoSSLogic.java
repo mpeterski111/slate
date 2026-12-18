@@ -1,7 +1,7 @@
 package com.peter.slate.f7.autoss;
 
-import com.peter.slate.MinecraftGuiAccess;
-import com.peter.slate.ChatMessages;
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.general.chat.ChatMessages;
 import com.peter.slate.f7.terminaltimes.TerminalTimes;
 import com.peter.slate.mixin.f7.autoss.MinecraftUseAccessor;
 import net.minecraft.client.Minecraft;
@@ -309,7 +309,7 @@ public final class AutoSSLogic {
         automaticClick = true;
         try {
             client.gameMode.useItemOn(client.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-            if (!AutoSSConfig.get().noSwing) com.peter.slate.MinecraftVersionCompat.swingMainHand(client.player);
+            if (!AutoSSConfig.get().noSwing) com.peter.slate.compat.MinecraftVersionCompat.swingMainHand(client.player);
         } finally { automaticClick = false; }
     }
     public boolean suppressSwing() { return automaticClick && AutoSSConfig.get().noSwing; }

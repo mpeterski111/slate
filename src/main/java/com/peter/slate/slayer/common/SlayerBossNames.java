@@ -1,4 +1,4 @@
-package com.peter.slate.slayer;
+package com.peter.slate.slayer.common;
 
 import net.minecraft.network.chat.Component;
 import java.util.List;

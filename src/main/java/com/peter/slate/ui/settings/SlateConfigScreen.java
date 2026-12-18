@@ -1,4 +1,7 @@
-package com.peter.slate;
+package com.peter.slate.ui.settings;
+
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftVersionCompat;
 
 import com.carnage.modernui.core.ClientGuiAdapter;
 import com.carnage.modernui.core.GuiHost;

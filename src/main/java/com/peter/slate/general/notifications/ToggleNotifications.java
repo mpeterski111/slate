@@ -1,7 +1,7 @@
 package com.peter.slate.general.notifications;
 
-import com.peter.slate.MinecraftGuiAccess;
-import com.peter.slate.SlateHudScreen;
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.ui.screens.SlateHudScreen;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

@@ -2,8 +2,8 @@ package com.peter.slate.dungeons.warpcooldown;
 
 import com.carnage.modernui.core.GuiModule;
 import com.carnage.modernui.core.GuiSetting;
-import com.peter.slate.CpsColorPickerScreen;
-import com.peter.slate.MinecraftGuiAccess;
+import com.peter.slate.ui.screens.CpsColorPickerScreen;
+import com.peter.slate.compat.MinecraftGuiAccess;
 import com.peter.slate.dungeons.DungeonEntryMessages;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;

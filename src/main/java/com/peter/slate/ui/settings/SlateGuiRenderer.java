@@ -1,4 +1,4 @@
-package com.peter.slate;
+package com.peter.slate.ui.settings;
 
 import com.carnage.modernui.core.GuiRenderer;
 import com.carnage.modernui.core.GuiViewport;

@@ -1,11 +1,11 @@
 package com.peter.slate.dungeons.secrettimers;
 
-import com.peter.slate.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftGuiAccess;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.peter.slate.ChatMessages;
-import com.peter.slate.SlateClient;
+import com.peter.slate.general.chat.ChatMessages;
+import com.peter.slate.bootstrap.SlateClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -98,7 +98,7 @@ public final class SecretTimers {
         if (!SecretTimersConfig.get().enabled || !SecretTimersConfig.get().showTitle
             || SlateClient.isBossStarted()
             || currentRoom == null || currentRoomStarted == 0 || client.player == null
-            || MinecraftGuiAccess.hudHidden(client) || MinecraftGuiAccess.screen(client) instanceof com.peter.slate.SlateHudScreen) return;
+            || MinecraftGuiAccess.hudHidden(client) || MinecraftGuiAccess.screen(client) instanceof com.peter.slate.ui.screens.SlateHudScreen) return;
 
         long previous = elapsedByRoom.getOrDefault(currentRoom, 0L);
         long running = currentRoomStarted == 0 ? 0 : System.nanoTime() - currentRoomStarted;

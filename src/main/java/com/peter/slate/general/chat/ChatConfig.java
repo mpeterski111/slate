@@ -30,7 +30,7 @@ public final class ChatConfig {
         try (Writer writer = Files.newBufferedWriter(FILE)) {
             GSON.toJson(this, writer);
         } catch (Exception e) {
-            com.peter.slate.SlateClient.LOGGER.error("Failed to save Chat config", e);
+            com.peter.slate.bootstrap.SlateClient.LOGGER.error("Failed to save Chat config", e);
         }
     }
 }

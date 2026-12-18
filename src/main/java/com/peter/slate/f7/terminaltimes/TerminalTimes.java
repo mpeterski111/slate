@@ -1,7 +1,7 @@
 package com.peter.slate.f7.terminaltimes;
 
-import com.peter.slate.MinecraftGuiAccess;
-import com.peter.slate.ChatMessages;
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.general.chat.ChatMessages;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;

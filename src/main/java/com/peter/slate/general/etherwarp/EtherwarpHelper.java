@@ -1,7 +1,7 @@
 package com.peter.slate.general.etherwarp;
 
-import com.peter.slate.ChatMessages;
-import com.peter.slate.SlateClient;
+import com.peter.slate.general.chat.ChatMessages;
+import com.peter.slate.bootstrap.SlateClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;

@@ -2,8 +2,8 @@ package com.peter.slate.general.autoclicker;
 
 import com.carnage.modernui.input.Keybinds;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.peter.slate.MinecraftGuiAccess;
-import com.peter.slate.MinecraftVersionCompat;
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftVersionCompat;
 import com.peter.slate.general.input.ToggleKey;
 import com.peter.slate.general.notifications.ToggleNotifications;
 import com.peter.slate.mixin.general.autoclicker.KeyMappingAccessor;
@@ -260,7 +260,7 @@ public class AutoclickerClient implements ClientModInitializer {
             message = "Cleared the " + button + " click item list.";
         } else {
             String item = heldItemKey(client.player.getMainHandItem());
-            if (item == null) { client.player.sendSystemMessage(com.peter.slate.ChatMessages.format("[slate] Hold an item first.")); return; }
+            if (item == null) { client.player.sendSystemMessage(com.peter.slate.general.chat.ChatMessages.format("[slate] Hold an item first.")); return; }
             if (action.equals("add")) {
                 boolean added = !entries.contains(item);
                 if (added) entries.add(item);
@@ -268,7 +268,7 @@ public class AutoclickerClient implements ClientModInitializer {
             } else message = entries.remove(item) ? "Removed held item from the " + button + " list." : "Held item is not on the " + button + " list.";
         }
         config.save();
-        client.player.sendSystemMessage(com.peter.slate.ChatMessages.format("[slate] " + message));
+        client.player.sendSystemMessage(com.peter.slate.general.chat.ChatMessages.format("[slate] " + message));
     }
 }
 

@@ -1,4 +1,10 @@
-package com.peter.slate;
+package com.peter.slate.ui.settings;
+
+import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.ui.screens.CpsColorPickerScreen;
+import com.peter.slate.ui.screens.MultiChatMacrosScreen;
+import com.peter.slate.ui.screens.SlateHudScreen;
 
 import com.peter.slate.f7.dragons.DragonTimerConfig;
 
@@ -426,7 +432,7 @@ final class SlateGuiAdapter implements ClientGuiAdapter {
                             if (!KickListManager.add(label, reason)) {
                                 var player = Minecraft.getInstance().player;
                                 if (player != null) player.sendSystemMessage(
-                                    com.peter.slate.ChatMessages.format("[slate] Could not save the kick list."));
+                                    com.peter.slate.general.chat.ChatMessages.format("[slate] Could not save the kick list."));
                             }
                         }, 256, false);
                 }

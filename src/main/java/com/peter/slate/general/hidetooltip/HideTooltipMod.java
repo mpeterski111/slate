@@ -1,6 +1,6 @@
 package com.peter.slate.general.hidetooltip;
 
-import com.peter.slate.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftGuiAccess;
 import com.peter.slate.general.input.ToggleKey;
 import com.peter.slate.general.notifications.ToggleNotifications;
 import net.fabricmc.api.ClientModInitializer;
@@ -26,7 +26,7 @@ public class HideTooltipMod implements ClientModInitializer {
             HideTooltipConfig cfg = HideTooltipConfig.get();
 
             boolean keyDown = cfg.toggleKeyCode != -1
-                    && com.peter.slate.MinecraftVersionCompat.isKeyDown(client, cfg.toggleKeyCode);
+                    && com.peter.slate.compat.MinecraftVersionCompat.isKeyDown(client, cfg.toggleKeyCode);
             if (toggleKey.update(keyDown, client.isWindowActive() && MinecraftGuiAccess.screen(client) == null)) {
                 cfg.tooltipHidden = !cfg.tooltipHidden;
                 cfg.save();

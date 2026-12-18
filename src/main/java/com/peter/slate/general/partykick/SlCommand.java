@@ -68,9 +68,9 @@ public class SlCommand {
                 .then(ClientCommands.literal("list")
                     .executes(ctx -> {
                         if (KickListManager.getAll().isEmpty()) {
-                            feedback(ctx.getSource(), com.peter.slate.ChatMessages.format("§7[slate] Kick list is empty"));
+                            feedback(ctx.getSource(), com.peter.slate.general.chat.ChatMessages.format("§7[slate] Kick list is empty"));
                         } else {
-                            feedback(ctx.getSource(), com.peter.slate.ChatMessages.format("§6[slate] Kick list:"));
+                            feedback(ctx.getSource(), com.peter.slate.general.chat.ChatMessages.format("§6[slate] Kick list:"));
                             KickListManager.getAll().forEach((ign, reason) ->
                                 feedback(ctx.getSource(), listRow(ign, reason)));
                         }
@@ -96,7 +96,7 @@ public class SlCommand {
     }
 
     private static void feedback(FabricClientCommandSource source, String message) {
-        feedback(source, com.peter.slate.ChatMessages.format(message));
+        feedback(source, com.peter.slate.general.chat.ChatMessages.format(message));
     }
 
     private static void feedback(FabricClientCommandSource source, Component component) {

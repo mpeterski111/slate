@@ -3,7 +3,7 @@ package com.peter.slate.f7.dragons;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.peter.slate.SlateClient;
+import com.peter.slate.bootstrap.SlateClient;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;

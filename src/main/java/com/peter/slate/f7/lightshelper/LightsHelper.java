@@ -1,6 +1,6 @@
 package com.peter.slate.f7.lightshelper;
 
-import com.peter.slate.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftGuiAccess;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -211,7 +211,7 @@ public final class LightsHelper {
         var client = Minecraft.getInstance();
         if (id == null || !client.getSoundManager().getAvailableSounds().contains(id)) {
             if (client.player != null) client.player.sendSystemMessage(
-                com.peter.slate.ChatMessages.grey("PA> Unknown sound ID: " + cfg.soundId));
+                com.peter.slate.general.chat.ChatMessages.grey("PA> Unknown sound ID: " + cfg.soundId));
             return;
         }
         playingCustomSound = true;

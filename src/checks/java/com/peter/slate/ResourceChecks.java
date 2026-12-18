@@ -4,8 +4,10 @@ import com.google.gson.JsonParser;
 
 import javax.imageio.ImageIO;
 import java.awt.Font;
+import java.lang.classfile.ClassFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 /** Decode the shipped assets; do not initialize Minecraft or create a window. */
 public final class ResourceChecks {
@@ -42,6 +44,32 @@ public final class ResourceChecks {
             }
         }
         if (images == 0 || json == 0 || fonts == 0) throw new AssertionError("Missing packaged resources");
+        checkEntrypoints(root.resolve("fabric.mod.json"));
         System.out.println("Decoded " + images + " images, " + json + " JSON resources and " + fonts + " font.");
+    }
+
+    private static void checkEntrypoints(Path metadata) throws Exception {
+        var contracts = Map.of(
+            "preLaunch", "net/fabricmc/loader/api/entrypoint/PreLaunchEntrypoint",
+            "client", "net/fabricmc/api/ClientModInitializer",
+            "modmenu", "com/terraformersmc/modmenu/api/ModMenuApi");
+        try (var reader = Files.newBufferedReader(metadata)) {
+            var entrypoints = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("entrypoints");
+            for (var contract : contracts.entrySet()) {
+                var entries = entrypoints.getAsJsonArray(contract.getKey());
+                if (entries == null || entries.isEmpty()) throw new AssertionError("Missing " + contract.getKey() + " entrypoint");
+                for (var entry : entries) {
+                    String name = entry.getAsString().replace('.', '/');
+                    try (var input = ResourceChecks.class.getResourceAsStream("/" + name + ".class")) {
+                        if (input == null) throw new AssertionError("Entrypoint class is not packaged: " + name);
+                        var model = ClassFile.of().parse(input.readAllBytes());
+                        if (model.interfaces().stream().noneMatch(type -> type.asInternalName().equals(contract.getValue()))) {
+                            throw new AssertionError("Entrypoint does not implement " + contract.getValue() + ": " + name);
+                        }
+                    }
+                }
+            }
+        }
+        System.out.println("Fabric startup and Mod Menu entrypoint classes match their declared interfaces.");
     }
 }

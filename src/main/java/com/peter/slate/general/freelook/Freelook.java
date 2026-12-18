@@ -1,7 +1,7 @@
 package com.peter.slate.general.freelook;
 
-import com.peter.slate.MinecraftGuiAccess;
-import com.peter.slate.MinecraftVersionCompat;
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftVersionCompat;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;

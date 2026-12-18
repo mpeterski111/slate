@@ -1,5 +1,5 @@
 package com.peter.slate.f7.autoss;
-import com.peter.slate.ChatMessages;
+import com.peter.slate.general.chat.ChatMessages;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;

@@ -1,4 +1,7 @@
-package com.peter.slate;
+package com.peter.slate.ui.screens;
+
+import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftVersionCompat;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.peter.slate.general.commandkeybind.CommandKeybindConfig;

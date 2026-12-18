@@ -100,7 +100,7 @@ public final class ClickSchedulerChecks {
             check(calls.stream().noneMatch(call -> call.name().equalsString("getClickCount")), "Noamm press/release counter pulses are removed");
             check(calls.stream().anyMatch(call -> call.name().equalsString("isMouseButtonDown")), "held input uses native mouse polling");
         }
-        var poll = com.peter.slate.MinecraftVersionCompat.class.getDeclaredField("MOUSE_DOWN");
+        var poll = com.peter.slate.compat.MinecraftVersionCompat.class.getDeclaredField("MOUSE_DOWN");
         poll.setAccessible(true);
         check(poll.get(null) != null, "native polling API exists for this version");
         System.out.println("Dual click loops, cancellation, menu/swap/focus rearming, mining and full settings checks passed.");

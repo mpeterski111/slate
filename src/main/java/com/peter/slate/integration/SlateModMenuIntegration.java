@@ -1,4 +1,6 @@
-package com.peter.slate;
+package com.peter.slate.integration;
+
+import com.peter.slate.ui.settings.SlateConfigScreen;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;

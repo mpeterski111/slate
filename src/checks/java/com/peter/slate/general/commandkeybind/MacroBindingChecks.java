@@ -39,7 +39,7 @@ public final class MacroBindingChecks {
         check(input.update(first, true, true), "deleted macro state is discarded");
 
         for (String name : List.of("MultiChatMacrosScreen", "ChatMacrosScreen")) {
-            try (var stream = MacroBindingChecks.class.getResourceAsStream("/com/peter/slate/" + name + ".class")) {
+            try (var stream = MacroBindingChecks.class.getResourceAsStream("/com/peter/slate/ui/screens/" + name + ".class")) {
                 var model = ClassFile.of().parse(stream.readAllBytes());
                 check(model.methods().stream().anyMatch(method -> method.methodName().equalsString("mouseClicked")
                     && method.methodType().equalsString("(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z")),

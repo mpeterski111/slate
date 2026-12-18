@@ -1,9 +1,9 @@
 package com.peter.slate.mixin.general.autoclicker;
 
-import com.peter.slate.MinecraftGuiAccess;
+import com.peter.slate.compat.MinecraftGuiAccess;
 import com.peter.slate.general.autoclicker.CpsCounterConfig;
 import com.peter.slate.general.autoclicker.CpsHud;
-import com.peter.slate.SlateHudScreen;
+import com.peter.slate.ui.screens.SlateHudScreen;
 import com.peter.slate.general.notifications.ToggleNotifications;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;

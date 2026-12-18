@@ -10,12 +10,12 @@
   "license": ["MIT", "LicenseRef-Carnage-ModernGUI"],
   "environment": "client",
   "entrypoints": {
-    "preLaunch": ["com.peter.slate.SlatePreLaunch"],
+    "preLaunch": ["com.peter.slate.bootstrap.SlatePreLaunch"],
     "client": [
-      "com.peter.slate.SlateClient"
+      "com.peter.slate.bootstrap.SlateClient"
     ],
     "modmenu": [
-      "com.peter.slate.SlateModMenuIntegration"
+      "com.peter.slate.integration.SlateModMenuIntegration"
     ]
   },
   "mixins": [
