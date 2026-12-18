@@ -1,0 +1,30 @@
+slate 1.0.101
+
+8110b1e refactor(project): organize client classes into focused packages
+Groups startup classes in bootstrap, Minecraft bridges in compat, migration
+in config, Mod Menu in integration, and shared slayer helpers in slayer/common.
+GUI classes are split between ui/screens and ui/settings. ChatMessages lives
+beside the chat feature. The main package now contains feature folders only.
+Both existing GUI-access source variants follow the compat package layout.
+Updates imports, qualified references, Fabric entrypoints and bytecode check
+paths. Settings/render adapter classes remain together so package-private
+access stays intact. Source layout and feature registration paths are
+documented in docs/development/source-layout.md.
+
+validation
+All 254 Java package declarations match their source paths. A comparison
+against the previous commit verified unchanged bodies for all 219 production
+Java files after normalizing packages, imports and relocated references.
+Nineteen files were relocated, including both GUI-access source variants.
+Clean builds and all 34 verification tasks passed on 26.2 and 26.3. Resource
+checks now verify that Fabric and Mod Menu entrypoints exist and implement
+their declared interfaces without initializing Minecraft.
+Both final JARs contain the new classes and entrypoints and omit the old
+class paths. Version, Minecraft dependency and staged/copy hashes verified.
+No Minecraft launch or live gameplay test. Older release JARs archived outside
+the checkout; releases contains only the newest supported pair.
+Release first-parent count 123 gives Gradle's matching version 1.0.101.
+
+SHA256
+slate-mc26.2-1.0.101.jar 5CD469F1F3E9660279BAAE7F61689DCEBDAF38C033DFB14B5D1809A1139E76F9
+slate-mc26.3-1.0.101.jar A412D18FB4E3FE2C321C18BD7730CAB4B61C047244C4A7022C7B1510C46929D0
