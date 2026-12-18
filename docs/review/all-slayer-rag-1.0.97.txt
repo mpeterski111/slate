@@ -1,0 +1,36 @@
+slate 1.0.97
+
+338c6b8 feat(slayer): support shuriken alerts on every slayer boss
+Shuriken Alert is now a separate Slayer module, independent of Sven Helper.
+It recognizes all nine current named boss variants across zombie, spider,
+wolf, enderman, blaze and vampire slayers. It associates named boss plates
+with the local player's ownership line and the server's cyan Shuriken marker.
+Foreign, unknown and overlapping ownership are rejected. Separate Shuriken
+and combined Twilight status plates must resolve unambiguously to the boss.
+The title still appears once per tracked boss for two seconds. Missing tag
+updates do not repeatedly trigger it; death, removal and disconnect clear it.
+Legacy text, toggle, scale and color are copied into slate-shuriken-alert.json
+before Sven preferences can be saved. Existing custom/blank text is retained.
+New/default text is 'You shurikened your boss'. No clicks or chat are sent.
+
+9bf4b09 feat(rag): show an alert after a successful cast
+Rag Timer has a Cast alert toggle and editable text (default: 'Rag Casted').
+The alert appears for two seconds above the running buff countdown, only
+after its existing successful server cast confirmation. Failed/pending casts
+and previews do not claim success. Repeated cast cues cannot extend it.
+It uses the timer's buff color and scale and fits the display width; the
+countdown continues after the alert expires. Existing timer preferences stay.
+
+validation
+Focused checks passed, then clean builds and all 33 verification tasks passed
+on both Minecraft 26.2 and 26.3. Cases cover all boss names, foreign/missing
+ownership, separate/combined status plates, marker expiry/deduplication,
+legacy preference migration, and successful-only Rag alert timing.
+GUI/client/HUD registration, JAR classes, exact metadata and copied SHA256
+were checked. No Minecraft launch or live gameplay test. Older release JARs
+were archived outside the checkout; only the newest supported pair remains.
+Release first-parent count 119 gives Gradle's matching version 1.0.97.
+
+SHA256
+slate-mc26.2-1.0.97.jar 1A3DD25563A232845CA773CA2CB3A731B0056E150BCDC10C267E3E639D7F263D
+slate-mc26.3-1.0.97.jar AB4ED492F7E9A5A2BCEDEC6234F983EA92368562F94B0CA9A867732E7B52C1AD
