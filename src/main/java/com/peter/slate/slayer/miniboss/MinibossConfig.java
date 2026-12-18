@@ -2,7 +2,7 @@ package com.peter.slate.slayer.miniboss;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.core.bootstrap.SlateClient;
 import com.peter.slate.slayer.common.SlayerHighlightStyle;
 import net.fabricmc.loader.api.FabricLoader;
 

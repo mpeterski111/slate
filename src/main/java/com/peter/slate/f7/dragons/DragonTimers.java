@@ -1,7 +1,7 @@
 package com.peter.slate.f7.dragons;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.ui.screens.SlateHudScreen;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.ui.screens.SlateHudScreen;
 import com.peter.slate.f7.dragons.DragonSpawnClock.Dragon;
 import com.peter.slate.general.autoclicker.CpsHud;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -56,7 +56,7 @@ public final class DragonTimers {
 
     static boolean inDragonArena(Minecraft client) {
         if (client.player == null) return false;
-        if (com.peter.slate.bootstrap.SlateClient.isMasterSeven(client)) ARENA.observeLocation("The Catacombs (M7)");
+        if (com.peter.slate.core.bootstrap.SlateClient.isMasterSeven(client)) ARENA.observeLocation("The Catacombs (M7)");
         return ARENA.inArena(client.player.getX(), client.player.getZ());
     }
 

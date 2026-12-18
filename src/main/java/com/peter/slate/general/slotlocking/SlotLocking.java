@@ -1,8 +1,8 @@
 package com.peter.slate.general.slotlocking;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
 import com.carnage.modernui.input.Keybinds;
-import com.peter.slate.compat.MinecraftVersionCompat;
+import com.peter.slate.core.compat.MinecraftVersionCompat;
 import com.peter.slate.mixin.general.slotlocking.ContainerScreenAccessor;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;

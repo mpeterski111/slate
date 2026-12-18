@@ -1,6 +1,6 @@
 package com.peter.slate.dungeons.fastleap;
 
-import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.core.bootstrap.SlateClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;

@@ -1,7 +1,7 @@
-package com.peter.slate.ui.screens;
+package com.peter.slate.core.ui.screens;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.compat.MinecraftVersionCompat;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftVersionCompat;
 
 import com.peter.slate.general.autoclicker.CpsCounterConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

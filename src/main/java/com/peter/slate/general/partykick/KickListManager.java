@@ -52,7 +52,7 @@ public class KickListManager {
             }
         } catch (IOException | JsonParseException e) {
             loadFailed = true;
-            com.peter.slate.bootstrap.SlateClient.LOGGER.error("Could not read party kick list {}", FILE, e);
+            com.peter.slate.core.bootstrap.SlateClient.LOGGER.error("Could not read party kick list {}", FILE, e);
         }
     }
 
@@ -73,7 +73,7 @@ public class KickListManager {
             entries = updated;
             return true;
         } catch (IOException | JsonIOException e) {
-            com.peter.slate.bootstrap.SlateClient.LOGGER.error("Could not save party kick list {}", FILE, e);
+            com.peter.slate.core.bootstrap.SlateClient.LOGGER.error("Could not save party kick list {}", FILE, e);
             return false;
         } finally {
             if (temp != null) {

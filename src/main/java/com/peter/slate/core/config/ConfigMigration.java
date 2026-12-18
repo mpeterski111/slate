@@ -1,4 +1,4 @@
-package com.peter.slate.config;
+package com.peter.slate.core.config;
 
 import java.io.IOException;
 import java.nio.file.Files;

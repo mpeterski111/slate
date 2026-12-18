@@ -84,7 +84,7 @@ public final class SettingsLayoutChecks {
         browser.textCommand(TextCommand.SELECT_ALL, "");
         browser.textCommand(TextCommand.PASTE, "storm");
         check(browser.query().equals("storm"), "select-all replaces the previous search");
-        try (var input = SettingsLayoutChecks.class.getResourceAsStream("/com/peter/slate/ui/settings/SlateConfigScreen.class")) {
+        try (var input = SettingsLayoutChecks.class.getResourceAsStream("/com/peter/slate/core/ui/settings/SlateConfigScreen.class")) {
             check(input != null, "Minecraft GUI bridge exists");
             var calls = java.lang.classfile.ClassFile.of().parse(input.readAllBytes()).methods().stream()
                 .filter(method -> method.methodName().equalsString("keyPressed"))

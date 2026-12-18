@@ -1,7 +1,7 @@
 package com.peter.slate.dungeons.relic;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.bootstrap.SlateClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
@@ -61,7 +61,7 @@ public final class RelicPickup {
             new EntityHitResult(target, target.position().add(0.0, target.getBbHeight() / 2.0, 0.0)),
             InteractionHand.MAIN_HAND);
         client.gameMode.interact(client.player, target, new EntityHitResult(target), InteractionHand.MAIN_HAND);
-        com.peter.slate.compat.MinecraftVersionCompat.swingMainHand(client.player);
+        com.peter.slate.core.compat.MinecraftVersionCompat.swingMainHand(client.player);
         if (triggerbot) lastTriggerbotClick = now;
         else lastAuraClick = now;
     }

@@ -2,9 +2,9 @@ package com.peter.slate.slayer.bossspawn;
 
 import com.carnage.modernui.core.GuiModule;
 import com.carnage.modernui.core.GuiSetting;
-import com.peter.slate.ui.screens.CpsColorPickerScreen;
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.ui.screens.SlateHudScreen;
+import com.peter.slate.core.ui.screens.CpsColorPickerScreen;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.ui.screens.SlateHudScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;

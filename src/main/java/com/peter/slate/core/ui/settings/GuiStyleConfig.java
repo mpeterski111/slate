@@ -1,6 +1,6 @@
-package com.peter.slate.ui.settings;
+package com.peter.slate.core.ui.settings;
 
-import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.core.bootstrap.SlateClient;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

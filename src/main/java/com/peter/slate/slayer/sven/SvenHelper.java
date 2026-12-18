@@ -2,10 +2,10 @@ package com.peter.slate.slayer.sven;
 
 import com.carnage.modernui.core.GuiModule;
 import com.carnage.modernui.core.GuiSetting;
-import com.peter.slate.ui.screens.CpsColorPickerScreen;
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.compat.MinecraftVersionCompat;
-import com.peter.slate.ui.screens.SlateHudScreen;
+import com.peter.slate.core.ui.screens.CpsColorPickerScreen;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftVersionCompat;
+import com.peter.slate.core.ui.screens.SlateHudScreen;
 import com.peter.slate.dungeons.starmob.StarMobBoxes;
 import com.peter.slate.dungeons.starmob.StarMobRenderTypes;
 import com.peter.slate.general.input.ToggleKey;

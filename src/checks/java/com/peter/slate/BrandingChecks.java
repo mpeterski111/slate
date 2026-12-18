@@ -1,6 +1,6 @@
 package com.peter.slate;
 
-import com.peter.slate.config.ConfigMigration;
+import com.peter.slate.core.config.ConfigMigration;
 import com.peter.slate.general.chat.ChatMessages;
 
 import java.nio.file.Files;

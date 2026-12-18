@@ -1,6 +1,6 @@
 package com.peter.slate.mixin.general.hidetooltip;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
 import com.peter.slate.general.hidetooltip.HideTooltipConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;

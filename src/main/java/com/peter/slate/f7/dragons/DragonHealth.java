@@ -1,6 +1,6 @@
 package com.peter.slate.f7.dragons;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;

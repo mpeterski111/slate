@@ -16,8 +16,8 @@ public final class RagTimerChecks {
         state();
         cues();
         config();
-        wired("com/peter/slate/bootstrap/SlateClient", "register");
-        wired("com/peter/slate/ui/settings/SlateGuiAdapter", "module");
+        wired("com/peter/slate/core/bootstrap/SlateClient", "register");
+        wired("com/peter/slate/core/ui/settings/SlateGuiAdapter", "module");
         wired("com/peter/slate/mixin/general/autoclicker/AutoclickerHudMixin", "render");
         wired("com/peter/slate/mixin/general/etherwarp/EtherwarpUseMixin", "onUse");
         wired("com/peter/slate/mixin/f7/DungeonTimingPacketMixin", "onGamePacket");

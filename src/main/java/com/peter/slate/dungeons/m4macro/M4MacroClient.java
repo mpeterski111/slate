@@ -1,6 +1,6 @@
 package com.peter.slate.dungeons.m4macro;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
 import com.peter.slate.general.input.ToggleKey;
 import com.peter.slate.general.notifications.ToggleNotifications;
 import net.fabricmc.api.ClientModInitializer;
@@ -30,7 +30,7 @@ public class M4MacroClient implements ClientModInitializer {
             M4MacroConfig cfg = M4MacroConfig.get();
 
             boolean keyDown = cfg.toggleKeyCode != -1
-                    && com.peter.slate.compat.MinecraftVersionCompat.isKeyDown(client, cfg.toggleKeyCode);
+                    && com.peter.slate.core.compat.MinecraftVersionCompat.isKeyDown(client, cfg.toggleKeyCode);
             if (toggleKey.update(keyDown, client.isWindowActive() && MinecraftGuiAccess.screen(client) == null)) {
                 cfg.enabled = !cfg.enabled;
                 cfg.save();

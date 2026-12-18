@@ -1,8 +1,8 @@
 package com.peter.slate.mixin.dungeons.fastleap;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.bootstrap.SlateClient; // adjust if FastLeapManager is stored elsewhere
-import com.peter.slate.compat.MinecraftVersionCompat;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.bootstrap.SlateClient; // adjust if FastLeapManager is stored elsewhere
+import com.peter.slate.core.compat.MinecraftVersionCompat;
 import com.peter.slate.general.slotlocking.SlotLocking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;

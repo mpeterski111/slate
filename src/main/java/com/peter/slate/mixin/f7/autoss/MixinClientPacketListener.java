@@ -45,7 +45,7 @@ public abstract class MixinClientPacketListener {
         com.peter.slate.dungeons.m4macro.M4MacroClient.onChat(packet.content().getString());
         com.peter.slate.f7.lightshelper.LightsHelper.onChat(packet.content().getString());
         com.peter.slate.f7.termreminder.TermReminder.onChat(packet.content().getString());
-        com.peter.slate.bootstrap.SlateClient.handleFastLeapChat(packet.content().getString());
+        com.peter.slate.core.bootstrap.SlateClient.handleFastLeapChat(packet.content().getString());
         com.peter.slate.f7.storm.StormAlerts.onChat(packet.content().getString());
         com.peter.slate.f7.storm.StormTimer.onChat(packet.content().getString());
         com.peter.slate.dungeons.invincibility.InvincibilityTimers.onChat(packet.content().getString());

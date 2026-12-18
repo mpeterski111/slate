@@ -1,7 +1,7 @@
 package com.peter.slate.dungeons.highlight;
 
 import com.google.gson.JsonParser;
-import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.core.bootstrap.SlateClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;

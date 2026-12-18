@@ -1,4 +1,4 @@
-package com.peter.slate.compat;
+package com.peter.slate.core.compat;
 
 import com.carnage.modernui.input.Keybinds;
 import com.mojang.blaze3d.platform.InputConstants;

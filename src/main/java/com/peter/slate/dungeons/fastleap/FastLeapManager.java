@@ -1,7 +1,7 @@
 package com.peter.slate.dungeons.fastleap;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.bootstrap.SlateClient;
 import com.peter.slate.general.chat.ChatMessages;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents; // confirmed working — already used by SlateClient for partyRoleTracker.refreshState
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents; // not flagged as broken in your log, left as-is — but VERIFY since Fabric API also renamed some classes on 26.1 (see fabricmc.net/2026/03/14/261.html); if this errors in the full log, check the Fabric API migration map for its new name

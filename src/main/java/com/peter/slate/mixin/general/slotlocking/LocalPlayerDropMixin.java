@@ -1,6 +1,6 @@
 package com.peter.slate.mixin.general.slotlocking;
 
-import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.core.bootstrap.SlateClient;
 import com.peter.slate.general.slotlocking.SlotLocking;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;

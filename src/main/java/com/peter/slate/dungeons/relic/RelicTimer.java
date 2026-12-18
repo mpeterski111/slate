@@ -1,8 +1,8 @@
 package com.peter.slate.dungeons.relic;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.bootstrap.SlateClient;
-import com.peter.slate.ui.screens.SlateHudScreen;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.bootstrap.SlateClient;
+import com.peter.slate.core.ui.screens.SlateHudScreen;
 import com.peter.slate.general.autoclicker.CpsHud;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;

@@ -1,12 +1,12 @@
 package com.peter.slate.dungeons.invincibility;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import com.google.common.collect.ArrayListMultimap;
-import com.peter.slate.bootstrap.SlateClient;
-import com.peter.slate.ui.screens.SlateHudScreen;
+import com.peter.slate.core.bootstrap.SlateClient;
+import com.peter.slate.core.ui.screens.SlateHudScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

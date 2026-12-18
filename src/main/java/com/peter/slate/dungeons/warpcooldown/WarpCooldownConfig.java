@@ -2,7 +2,7 @@ package com.peter.slate.dungeons.warpcooldown;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.peter.slate.bootstrap.SlateClient;
+import com.peter.slate.core.bootstrap.SlateClient;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Files;

@@ -34,9 +34,9 @@ public final class SlayerSpawnChecks {
         check(!SlayerSpawnState.matches(boss, null) && !SlayerSpawnState.matches(mini, null), "null messages ignored");
         timing();
         config();
-        wired("com/peter/slate/bootstrap/SlateClient", "register");
-        wired("com/peter/slate/ui/settings/SlateGuiAdapter", "module");
-        wired("com/peter/slate/ui/settings/SlateGuiAdapter", "minibossModule");
+        wired("com/peter/slate/core/bootstrap/SlateClient", "register");
+        wired("com/peter/slate/core/ui/settings/SlateGuiAdapter", "module");
+        wired("com/peter/slate/core/ui/settings/SlateGuiAdapter", "minibossModule");
         wired("com/peter/slate/mixin/general/autoclicker/AutoclickerHudMixin", "render");
         wired("com/peter/slate/mixin/f7/DungeonTimingPacketMixin", "onServerMessage");
         System.out.println("Own slayer boss/miniboss notices, title timing, independent settings and integration checks passed.");

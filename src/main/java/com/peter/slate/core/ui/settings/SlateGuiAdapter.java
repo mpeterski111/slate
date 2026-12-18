@@ -1,10 +1,10 @@
-package com.peter.slate.ui.settings;
+package com.peter.slate.core.ui.settings;
 
-import com.peter.slate.bootstrap.SlateClient;
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.ui.screens.CpsColorPickerScreen;
-import com.peter.slate.ui.screens.MultiChatMacrosScreen;
-import com.peter.slate.ui.screens.SlateHudScreen;
+import com.peter.slate.core.bootstrap.SlateClient;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.ui.screens.CpsColorPickerScreen;
+import com.peter.slate.core.ui.screens.MultiChatMacrosScreen;
+import com.peter.slate.core.ui.screens.SlateHudScreen;
 
 import com.peter.slate.f7.dragons.DragonTimerConfig;
 

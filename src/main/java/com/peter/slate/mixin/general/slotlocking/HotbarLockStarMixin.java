@@ -1,6 +1,6 @@
 package com.peter.slate.mixin.general.slotlocking;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
 import com.peter.slate.general.slotlocking.SlotLocking;
 import com.peter.slate.general.slotlocking.SlotLockingConfig;
 import net.minecraft.client.DeltaTracker;

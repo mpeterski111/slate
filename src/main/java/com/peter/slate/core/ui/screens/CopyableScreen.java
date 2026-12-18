@@ -1,6 +1,6 @@
-package com.peter.slate.ui.screens;
+package com.peter.slate.core.ui.screens;
 
-import com.peter.slate.compat.MinecraftVersionCompat;
+import com.peter.slate.core.compat.MinecraftVersionCompat;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;

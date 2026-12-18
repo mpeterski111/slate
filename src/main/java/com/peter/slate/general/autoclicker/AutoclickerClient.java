@@ -2,8 +2,8 @@ package com.peter.slate.general.autoclicker;
 
 import com.carnage.modernui.input.Keybinds;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.peter.slate.compat.MinecraftGuiAccess;
-import com.peter.slate.compat.MinecraftVersionCompat;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftVersionCompat;
 import com.peter.slate.general.input.ToggleKey;
 import com.peter.slate.general.notifications.ToggleNotifications;
 import com.peter.slate.mixin.general.autoclicker.KeyMappingAccessor;

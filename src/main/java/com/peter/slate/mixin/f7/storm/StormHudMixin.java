@@ -1,6 +1,6 @@
 package com.peter.slate.mixin.f7.storm;
 
-import com.peter.slate.compat.MinecraftGuiAccess;
+import com.peter.slate.core.compat.MinecraftGuiAccess;
 import com.peter.slate.f7.storm.StormEnrageWarning;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;

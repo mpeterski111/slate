@@ -102,7 +102,7 @@ public class FastLeapConfig {
         try (java.io.Writer writer = java.nio.file.Files.newBufferedWriter(configFile())) {
             GSON.toJson(this, writer);
         } catch (Exception e) {
-            com.peter.slate.bootstrap.SlateClient.LOGGER.error("Failed to save FastLeap config", e);
+            com.peter.slate.core.bootstrap.SlateClient.LOGGER.error("Failed to save FastLeap config", e);
         }
     }
 

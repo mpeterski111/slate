@@ -42,7 +42,7 @@ public final class RelicConfig {
         try (Writer writer = Files.newBufferedWriter(FILE)) {
             GSON.toJson(this, writer);
         } catch (Exception e) {
-            com.peter.slate.bootstrap.SlateClient.LOGGER.error("Failed to save relic config", e);
+            com.peter.slate.core.bootstrap.SlateClient.LOGGER.error("Failed to save relic config", e);
         }
     }
 }
