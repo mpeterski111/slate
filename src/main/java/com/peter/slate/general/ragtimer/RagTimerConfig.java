@@ -14,6 +14,8 @@ public final class RagTimerConfig {
     public boolean enabled = true;
     public boolean showChannel = true;
     public boolean showLabel = true;
+    public boolean showCastAlert = true;
+    public String castAlertText = "Rag Casted";
     public boolean milliseconds;
     public double scale = 2;
     public double verticalPercent = 40;

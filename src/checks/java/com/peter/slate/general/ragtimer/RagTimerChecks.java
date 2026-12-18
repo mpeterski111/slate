@@ -45,10 +45,12 @@ public final class RagTimerChecks {
         check(!state.confirm(), "unrelated cast cue without a local use cannot start timer");
         check(state.arm(), "first local attempt arms detection");
         check(state.text(true, true) == null && !state.buff(), "a click alone does not claim a channel or buff");
+        check(!state.castAlert(), "a click alone cannot show Rag Casted");
         check(!state.arm(), "holding right-click does not reset the attempt");
         clock.set(200_000_000L);
         state.acknowledge();
         check("Rag channel: 3.0s".equals(state.text(true, true)), "server acknowledgement starts channel title");
+        check(!state.castAlert(), "channel acknowledgement cannot show a successful cast");
         check("Rag channel: 3000ms".equals(state.text(true, true, true)), "channel milliseconds");
         check(state.text(true, false) == null, "channel title can be hidden");
         clock.set(700_000_000L);
@@ -57,6 +59,7 @@ public final class RagTimerChecks {
         check(!state.confirm(), "immediate unrelated sound cannot finish a three-second channel");
         clock.set(3_200_000_000L);
         check(state.confirm(), "server cast confirms buff");
+        check(state.castAlert(), "confirmed server cast starts Rag Casted alert");
         check("Rag: 10.0s".equals(state.text(true, true)), "buff gets a full ten seconds after confirmation");
         check(!state.confirm() && !state.arm(), "duplicate sound and clicks cannot extend active buff");
         clock.set(3_879_000_000L);
@@ -68,6 +71,8 @@ public final class RagTimerChecks {
         state.swapped();
         state.cancel();
         check("9.3s".equals(state.text(false, true)), "confirmed buff survives weapon swaps and damage cancellation messages");
+        clock.set(5_200_000_000L);
+        check(!state.castAlert() && state.buff(), "cast alert ends after two seconds while buff countdown continues");
         clock.set(13_200_000_000L);
         check(state.text(true, true) == null && !state.buff(), "title disappears exactly at expiry");
         check(state.text(true, true, true) == null, "no stuck zero-millisecond title");

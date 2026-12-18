@@ -63,6 +63,7 @@ final class RagTimerState {
     boolean pending() { return phase == Phase.ARMED || phase == Phase.CHANNEL; }
     boolean isPreview() { return preview; }
     boolean buff() { tick(); return phase == Phase.BUFF; }
+    boolean castAlert() { tick(); return phase == Phase.BUFF && !preview && clock.getAsLong() - buffAt < 2 * SECOND; }
 
     String text(boolean label, boolean showChannel) {
         return text(label, showChannel, false);

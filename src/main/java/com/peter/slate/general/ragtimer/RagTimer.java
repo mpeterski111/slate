@@ -134,14 +134,20 @@ public final class RagTimer {
             || MinecraftGuiAccess.hudHidden(client) || MinecraftGuiAccess.screen(client) instanceof SlateHudScreen) return;
         String text = STATE.text(config.showLabel, config.showChannel, config.milliseconds);
         if (text == null) return;
-        float scale = (float) Math.min(config.scale, Math.max(1, graphics.guiWidth() - 16) / (double) Math.max(1, client.font.width(text)));
+        String cast = config.showCastAlert && STATE.castAlert() ? config.castAlertText : null;
+        if (cast != null && cast.isBlank()) cast = null;
+        int width = Math.max(client.font.width(text), cast == null ? 0 : client.font.width(cast));
+        float scale = (float) Math.min(config.scale, Math.max(1, graphics.guiWidth() - 16) / (double) Math.max(1, width));
         float halfHeight = client.font.lineHeight * scale / 2;
-        float y = (float) Math.clamp(graphics.guiHeight() * config.verticalPercent / 100, halfHeight, Math.max(halfHeight, graphics.guiHeight() - halfHeight));
+        float top = halfHeight + (cast == null ? 0 : (client.font.lineHeight + 2) * scale);
+        float y = (float) Math.clamp(graphics.guiHeight() * config.verticalPercent / 100, top, Math.max(top, graphics.guiHeight() - halfHeight));
         graphics.pose().pushMatrix();
         graphics.pose().translate(graphics.guiWidth() / 2f, y);
         graphics.pose().scale(scale, scale);
         graphics.text(client.font, text, -client.font.width(text) / 2, -client.font.lineHeight / 2,
             0xFF000000 | (STATE.buff() ? config.buffRgb : config.channelRgb), true);
+        if (cast != null) graphics.text(client.font, cast, -client.font.width(cast) / 2,
+            -client.font.lineHeight / 2 - client.font.lineHeight - 2, 0xFF000000 | config.buffRgb, true);
         graphics.pose().popMatrix();
     }
 
@@ -154,6 +160,11 @@ public final class RagTimer {
             .description("Shows the 3-second channel when the server acknowledges the ability. The buff starts only after its cast cue."));
         module.add(new GuiSetting.Toggle("label", "Show label", () -> config.showLabel,
             value -> { config.showLabel = value; config.save(); }));
+        module.add(new GuiSetting.Toggle("cast-alert", "Cast alert", () -> config.showCastAlert,
+            value -> { config.showCastAlert = value; config.save(); })
+            .description("Shows Rag Casted for two seconds above the timer after a successful cast."));
+        module.add(new GuiSetting.Text("cast-alert-text", "Cast alert text", false, 160, () -> config.castAlertText,
+            value -> { config.castAlertText = value; config.save(); }).visibleWhen(() -> config.showCastAlert));
         module.add(new GuiSetting.Toggle("milliseconds", "Milliseconds", () -> config.milliseconds,
             value -> { config.milliseconds = value; config.save(); })
             .description("Displays the remaining time in milliseconds, for example 9321ms."));
