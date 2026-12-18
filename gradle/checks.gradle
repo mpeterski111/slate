@@ -1,4 +1,5 @@
 def checkClasses = [
+	checkSlayerBossEsp: 'com.peter.slate.slayer.bossesp.BossEspChecks',
 	checkSlayerShuriken: 'com.peter.slate.slayer.shuriken.ShurikenChecks',
 	checkBranding: 'com.peter.slate.BrandingChecks',
 	checkSimonSequence: 'com.peter.slate.f7.autoss.SimonSequenceChecks',
