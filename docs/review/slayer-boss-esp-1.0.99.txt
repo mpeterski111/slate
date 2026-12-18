@@ -1,0 +1,29 @@
+slate 1.0.99
+
+157e2bd feat(slayer): add simple highlights for every slayer boss
+Adds Slayer Boss ESP under Slayer, independent of Sven Helper and its phases.
+Matches the nine named boss variants across zombie, spider, wolf, enderman,
+blaze and vampire slayers, including the vampire NPC body. Only your boss is
+on by default; disable it to include nearby players' bosses. The module is
+off until enabled. Real players and armor-stand nameplates are not rendered.
+
+Outline, Filled and Both modes use existing through-wall pipelines without
+entity glow. Color, opacity, line width, runtime bounding-box padding, range
+and keybind are configurable. Motion is interpolated; near-face fills avoid
+doubling opacity. Death, removed tags, world changes and disconnect clear
+highlights. Ambiguous body/ownership matches are rejected. Shared boss-name
+and ownership parsing preserves Shuriken Alert behavior.
+
+validation
+Clean builds and all 34 verification tasks passed on Minecraft 26.2 and 26.3.
+New checks cover all named variants, entity families, own/foreign/overlapping
+ownership, scaled bounding boxes, wrong floors, ambiguous bodies and config
+bounds. Existing Shuriken, Sven, miniboss and render geometry checks passed.
+JAR metadata and new classes verified; release copies match staged SHA256.
+No Minecraft launch or live gameplay validation. Old release JARs archived
+outside the checkout; only the newest supported pair remains.
+Release first-parent count 121 gives Gradle's matching version 1.0.99.
+
+SHA256
+slate-mc26.2-1.0.99.jar 89A542DEE46A9E4E9191D4B79C2006CF890498030C492A9AA7B8E7D6F2EB886A
+slate-mc26.3-1.0.99.jar 9751C5794E203BFF4091FBE214F7C2B5B2B0048234CD7B359476AA98C1380116
