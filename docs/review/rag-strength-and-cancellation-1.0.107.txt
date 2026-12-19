@@ -1,0 +1,40 @@
+slate 1.0.107
+
+66d6fb6 fix(rag): clear cancelled casts and show strength in the title
+Rag Casted can show the calculated weapon Strength bonus beside its existing
+text, for example 'Rag Casted (+497 Strength)'. It follows Noamm's calculation:
+tooltip total Strength times 1.5, rounded to the nearest integer. Breakdown
+values in parentheses are not added again. Comma-separated and decimal stats
+are accepted; unavailable data leaves the normal alert without inventing zero.
+The latest valid weapon stat is captured during the pending cast and retained
+for a late swap. The value is shown only after the existing successful cast
+cue. The same title size, custom text and color remain, and the countdown is
+unchanged. Show strength is inside Rag Timer and enabled by default. Held
+weapon stats can also appear in the existing explicit cast preview. No chat
+message, additional module or network command is added. Attribution is shipped
+in third-party/Noamm-Ragnarock.txt.
+
+Explicit server cancellation now clears pending or already-started buff
+state, the cast alert and cached Strength. A cancellation arriving just after
+the sound is no longer ignored. The cancelled attempt is guarded against
+lingering mana-use messages, old backdated countdowns and late sound packets.
+A genuinely fresh channel can rearm immediately. Generic acknowledgement
+fallback remains available after the existing six-second attempt window.
+Repeated local use and cooldown rejection do not erase the cancellation guard.
+Early weapon swaps use the same cancellation handling; normal late swaps stay.
+
+validation
+Clean builds and all 34 checks passed on Minecraft 26.2 and 26.3. New cases
+cover Strength parsing/rounding, missing/invalid stats, parenthetical totals,
+custom titles, persisted toggle, snapshot refresh/reset, late swaps and
+preview behavior. Cancellation regressions cover both packet orders, repeated
+inputs, stale mana/countdown/sound cues, cooldown rejection and valid recasts.
+Existing title sizing, timer timing, packet and integration checks passed.
+Final JAR metadata, classes, attribution and staged/copy hashes were verified.
+No Minecraft launch or live gameplay test. Older releases archived outside
+the checkout; releases has only the newest pair. First-parent count 129 gives
+Gradle version 1.0.107.
+
+SHA256
+slate-mc26.2-1.0.107.jar CBBBE5A1898F4E78975003E4266088D64401E0C0ED391AE9088AB35A199247CC
+slate-mc26.3-1.0.107.jar 03347AB0CE520F927A579AB9ED961B2DE079CC1897AD64B7D78BB4632CCE16A8
