@@ -1,0 +1,30 @@
+slate 1.0.105
+
+ad8ab96 feat(rag): give the cast alert its own title size
+Keeps Rag Casted inside Rag Timer with a separate Cast alert size setting,
+from 0.5x to 8x, and a Preview cast alert action. The existing scale control
+is labeled Timer size. Both lines render with independent transforms and
+width fitting, so a large or long cast alert cannot shrink or move the timer.
+The alert stays above the timer where possible; near screen edges it can
+use space below or fit into the available space without moving the countdown.
+
+Old preferences copy the previous timer scale into the new cast scale once.
+The two sizes then save and change independently. Existing custom text,
+colors, timer position, keybind and real successful-cast detection remain.
+Explicit cast preview uses a separate flag and cannot claim a server-confirmed
+cast. Both live and example cast alerts last two seconds. No module added.
+
+validation
+Clean builds and all 34 checks passed on Minecraft 26.2 and 26.3. Extended
+Rag checks cover independent size/position, long cast text, small screens,
+edge placement, legacy size migration, separate preference persistence,
+invalid sizes, cast preview expiry and replacement by real use. Existing
+confirmation, cancellation and packet-cue checks passed. JAR metadata,
+new title-layout classes and staged/copy hashes verified. No Minecraft launch
+or live gameplay test. Older releases archived outside the checkout; only
+the newest supported pair remains in releases. First-parent count 127 gives
+Gradle version 1.0.105.
+
+SHA256
+slate-mc26.2-1.0.105.jar 45087B2DDFCAC3C875397CBD61E1551D506AAB8F96015C6201C32101E952D11F
+slate-mc26.3-1.0.105.jar 3D2636FAB29A1D5BFB4F725430BFF1AD5A83178639D6F873A07DAE75BA79F421
