@@ -53,7 +53,10 @@ public final class RagTimer {
                 return;
             }
             STATE.tick();
-            if (STATE.pending() && !holdingRag(client)) STATE.swapped();
+            if (STATE.pending()) {
+                if (holdingRag(client)) STATE.captureStrength(weaponStrength(client));
+                else STATE.swapped();
+            }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { STATE.clear(); level = null; });
     }
@@ -74,6 +77,17 @@ public final class RagTimer {
         return data != null && RagCues.item(data.copyTag());
     }
 
+    private static int weaponStrength(Minecraft client) {
+        if (!holdingRag(client)) return -1;
+        var lore = client.player.getMainHandItem().get(DataComponents.LORE);
+        return lore == null ? -1 : RagStrength.gained(lore.lines().stream().map(line -> line.getString()).toList());
+    }
+
+    private static void confirm(Minecraft client) {
+        STATE.captureStrength(weaponStrength(client));
+        STATE.confirm();
+    }
+
     /** An input attempt arms detection silently; it cannot claim an active buff. */
     public static void onUse() {
         var client = Minecraft.getInstance();
@@ -81,6 +95,7 @@ public final class RagTimer {
             || !skyblock(client) || client.player.isSpectator() || !holdingRag(client)) return;
         syncLevel(client);
         STATE.arm();
+        STATE.captureStrength(weaponStrength(client));
     }
 
     public static void onGamePacket(Minecraft client, Packet<?> packet) {
@@ -97,15 +112,17 @@ public final class RagTimer {
                 double remaining = RagCues.channelSeconds(text, chat.overlay());
                 if (remaining >= 0 || RagCues.used(text, chat.overlay())) {
                     // A server acknowledgement also covers use initiated by another input handler.
-                    STATE.arm();
-                    STATE.acknowledge(remaining >= 0 ? remaining : 3);
+                    STATE.armFromServer(remaining);
+                    STATE.captureStrength(weaponStrength(client));
+                    if (remaining >= 0) STATE.acknowledge(remaining);
+                    else STATE.acknowledgeUse();
                 } else if (RagCues.failed(text)) STATE.rejectAttempt();
             }
         } else if (packet instanceof ClientboundSoundPacket sound) {
             double dx = sound.getX() - client.player.getX(), dy = sound.getY() - client.player.getY(), dz = sound.getZ() - client.player.getZ();
-            if (castSound(sound.getSound().value().location(), sound.getPitch(), dx * dx + dy * dy + dz * dz)) STATE.confirm();
+            if (castSound(sound.getSound().value().location(), sound.getPitch(), dx * dx + dy * dy + dz * dz)) confirm(client);
         } else if (packet instanceof ClientboundSoundEntityPacket sound && sound.getId() == client.player.getId()) {
-            if (castSound(sound.getSound().value().location(), sound.getPitch(), 0)) STATE.confirm();
+            if (castSound(sound.getSound().value().location(), sound.getPitch(), 0)) confirm(client);
         }
     }
 
@@ -123,7 +140,7 @@ public final class RagTimer {
         var client = Minecraft.getInstance();
         if (client.player == null || client.level == null) return;
         syncLevel(client);
-        STATE.preview(cast);
+        STATE.preview(cast, weaponStrength(client));
         MinecraftGuiAccess.setScreen(client, null);
     }
 
@@ -136,6 +153,7 @@ public final class RagTimer {
         if (text == null) return;
         String cast = config.showCastAlert && (STATE.castAlert() || STATE.previewCastAlert()) ? config.castAlertText : null;
         if (cast != null && cast.isBlank()) cast = null;
+        cast = RagStrength.title(cast, config.showStrength, STATE.strength());
         var layout = RagTitleLayout.layout(graphics.guiWidth(), graphics.guiHeight(), client.font.lineHeight,
             client.font.width(text), cast == null ? 0 : client.font.width(cast),
             config.scale, config.castAlertScale, config.verticalPercent);
@@ -167,6 +185,9 @@ public final class RagTimer {
             .description("Shows Rag Casted as a separate title for two seconds after a successful cast."));
         module.add(new GuiSetting.Text("cast-alert-text", "Cast alert text", false, 160, () -> config.castAlertText,
             value -> { config.castAlertText = value; config.save(); }).visibleWhen(() -> config.showCastAlert));
+        module.add(new GuiSetting.Toggle("strength", "Show strength", () -> config.showStrength,
+            value -> { config.showStrength = value; config.save(); }).visibleWhen(() -> config.showCastAlert)
+            .description("Shows the strength bonus beside Rag Casted, calculated from your weapon's tooltip."));
         module.add(new GuiSetting.Number("cast-alert-scale", "Cast alert size", 0.5, 8, false, "x", () -> config.castAlertScale,
             value -> { config.castAlertScale = value; config.save(); }).visibleWhen(() -> config.showCastAlert)
             .description("Changes only the Rag Casted title. The countdown keeps its own size and position."));

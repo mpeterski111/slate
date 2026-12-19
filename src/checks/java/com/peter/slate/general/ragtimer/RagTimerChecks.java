@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import java.lang.classfile.ClassFile;
 import java.lang.classfile.instruction.InvokeInstruction;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.List;
 
 public final class RagTimerChecks {
     public static void main(String[] args) throws Exception {
@@ -17,6 +18,8 @@ public final class RagTimerChecks {
         cues();
         config();
         layout();
+        strength();
+        cancellation();
         wired("com/peter/slate/core/bootstrap/SlateClient", "register");
         wired("com/peter/slate/core/ui/settings/SlateGuiAdapter", "module");
         wired("com/peter/slate/mixin/general/autoclicker/AutoclickerHudMixin", "render");
@@ -70,8 +73,7 @@ public final class RagTimerChecks {
         check("9321ms".equals(state.text(false, true, true)), "partial milliseconds round up while still active");
         clock.set(3_900_000_000L);
         state.swapped();
-        state.cancel();
-        check("9.3s".equals(state.text(false, true)), "confirmed buff survives weapon swaps and damage cancellation messages");
+        check("9.3s".equals(state.text(false, true)), "confirmed buff survives weapon swaps");
         clock.set(5_200_000_000L);
         check(!state.castAlert() && state.buff(), "cast alert ends after two seconds while buff countdown continues");
         clock.set(13_200_000_000L);
@@ -97,6 +99,7 @@ public final class RagTimerChecks {
         clock.addAndGet(2_500_000_000L);
         check(!state.confirm(), "early weapon swap cancels pending channel");
         state.arm();
+        state.acknowledge();
         clock.addAndGet(3_000_000_000L);
         state.swapped();
         check(state.confirm(), "late swap allows already-cast server cue in transit");
@@ -162,7 +165,8 @@ public final class RagTimerChecks {
     private static void config() {
         var config = new Gson().fromJson("{\"enabled\":false,\"scale\":99,\"verticalPercent\":-20,\"buffRgb\":-1}", RagTimerConfig.class);
         config.normalize();
-        check(!config.enabled && config.scale == 4 && config.verticalPercent == 0 && config.buffRgb == 0xFFFFFF, "saved config preserved and bounded");
+        check(!config.enabled && config.scale == 4 && config.verticalPercent == 0 && config.buffRgb == 0xFFFFFF
+            && config.showStrength, "saved config preserved, new strength display enabled, values bounded");
         check(config.castAlertScale == 4, "old settings copy the existing title scale into cast size once");
         config.scale = Double.NaN;
         config.normalize();
@@ -178,6 +182,109 @@ public final class RagTimerChecks {
         config.castAlertScale = 99.0;
         config.normalize();
         check(config.castAlertScale == 8, "cast title supports sizes above the timer limit");
+        config.showStrength = false;
+        check(!new Gson().fromJson(new Gson().toJson(config), RagTimerConfig.class).showStrength, "strength toggle persists");
+    }
+
+    private static void strength() {
+        check(RagStrength.gained(List.of("§7Strength: §c+331 §e(+30) §e(+30) §9(+157)")) == 497,
+            "Noamm calculation rounds half up and does not double-count tooltip breakdowns");
+        check(RagStrength.gained(List.of("Damage: +200", "Strength: +1,200 (+30)")) == 1800, "comma-separated weapon strength");
+        check(RagStrength.gained(List.of("Strength: +331.5")) == 497, "decimal tooltip strength");
+        check(RagStrength.gained(List.of("Strength: +0")) == 0, "explicit zero is a valid stat");
+        for (String invalid : List.of("", "Crit Damage: +331", "Gain +331 Strength", "Strength: -331", "Strength: +1,23",
+            "Strength: +NaN", "Strength: +Infinity", "Strength: +999999999999999999999999999999")) {
+            check(RagStrength.gained(List.of(invalid)) == -1, "unknown strength is not fabricated: " + invalid);
+        }
+        check(RagStrength.gained(null) == -1 && RagStrength.gained(List.of()) == -1, "missing tooltip");
+        check("Rag Casted (+497 Strength)".equals(RagStrength.title("Rag Casted", true, 497)), "strength appears beside Rag Casted");
+        check("My rag (+1,800 Strength)".equals(RagStrength.title("My rag", true, 1800)), "custom cast text preserved");
+        check("Rag Casted".equals(RagStrength.title("Rag Casted", false, 497))
+            && "Rag Casted".equals(RagStrength.title("Rag Casted", true, -1)), "toggle off and unavailable stats keep normal alert");
+        check(RagStrength.title(null, true, 497) == null && RagStrength.title("", true, 497).isEmpty(), "hidden alert stays hidden");
+
+        var clock = new AtomicLong();
+        var state = new RagTimerState(clock::get);
+        state.arm();
+        state.captureStrength(497);
+        check(state.strength() == -1, "a use attempt alone cannot show a strength gain");
+        state.acknowledge();
+        state.captureStrength(657);
+        state.captureStrength(-1);
+        clock.set(3_000_000_000L);
+        check(state.confirm() && state.strength() == 657, "successful cast uses latest valid weapon tooltip");
+        state.captureStrength(999);
+        check(!state.confirm() && state.strength() == 657, "duplicate cues and later items cannot overwrite the cast strength");
+        state.swapped();
+        check(state.strength() == 657 && "Rag: 10.0s".equals(state.text(true, true)), "weapon swap retains bonus without changing countdown text");
+        clock.set(13_000_000_000L);
+        check(state.strength() == -1, "expired buff clears cached strength");
+        state.arm();
+        state.captureStrength(497);
+        state.cancel();
+        clock.addAndGet(6_000_000_001L);
+        state.arm();
+        clock.addAndGet(3_000_000_000L);
+        check(state.confirm() && state.strength() == -1, "cancelled cast cannot leak its bonus into a later cast with missing stats");
+        state.clear();
+        state.arm();
+        state.captureStrength(497);
+        clock.addAndGet(2_800_000_000L);
+        state.swapped();
+        clock.addAndGet(200_000_000L);
+        check(state.confirm() && state.strength() == 497, "late weapon swap retains snapshot until in-flight cast cue arrives");
+        state.preview(true, 497);
+        check(state.previewCastAlert() && !state.castAlert() && state.strength() == 497, "preview can use held weapon strength without confirming a real cast");
+        state.clear();
+        check(state.strength() == -1, "disable or disconnect clears bonus");
+    }
+
+    private static void cancellation() {
+        var clock = new AtomicLong();
+        var state = new RagTimerState(clock::get);
+        state.arm();
+        state.acknowledge();
+        state.captureStrength(497);
+        clock.set(3_000_000_000L);
+        check(state.confirm() && state.castAlert(), "cast sound can arrive before cancellation message");
+        clock.addAndGet(50_000_000L);
+        state.cancel();
+        check(!state.buff() && !state.castAlert() && state.strength() == -1 && state.text(true, true) == null,
+            "late cancellation clears the buff timer, cast title and strength");
+        check(!state.confirm() && !state.armFromServer(-1), "late sound and lingering mana-use line cannot restart cancelled cast");
+
+        clock.addAndGet(50_000_000L);
+        state.arm(); // Holding use can make another local attempt immediately.
+        state.captureStrength(999);
+        state.acknowledgeUse();
+        state.acknowledge(1);
+        state.rejectAttempt();
+        check(!state.armFromServer(-1) && state.text(true, true) == null, "cooldown rejection cannot erase cancellation guard");
+        state.arm();
+        state.acknowledgeUse();
+        clock.addAndGet(2_500_000_000L);
+        check(!state.confirm() && state.text(true, true) == null, "repeated clicks plus stale acknowledgements cannot claim a buff");
+
+        state.clear();
+        state.arm();
+        state.acknowledge();
+        clock.addAndGet(1_000_000_000L);
+        state.cancel();
+        clock.addAndGet(50_000_000L);
+        check(!state.armFromServer(1), "old backdated countdown cannot rearm a cancelled attempt");
+        clock.addAndGet(100_000_000L);
+        check(state.armFromServer(3), "a genuinely new server channel can rearm without waiting for a guessed cooldown");
+        state.acknowledge(3);
+        state.captureStrength(657);
+        clock.addAndGet(3_000_000_000L);
+        check(state.confirm() && state.strength() == 657, "new acknowledged cast still works after cancellation");
+
+        state.cancel();
+        clock.addAndGet(6_000_000_001L);
+        check(state.armFromServer(-1), "server-only use works again after the old attempt window expires");
+        state.acknowledgeUse();
+        clock.addAndGet(3_000_000_000L);
+        check(state.confirm(), "normal acknowledgement remains supported after cancellation guard expires");
     }
 
     private static void layout() {

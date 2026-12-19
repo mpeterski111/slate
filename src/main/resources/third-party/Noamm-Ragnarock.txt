@@ -1,0 +1,16 @@
+Ragnarock strength calculation attribution
+
+Original author: Noamm9 and NoammAddons contributors
+License: CC0 1.0 Universal
+
+Source:
+https://github.com/Noamm9/NoammAddons/blob/multiversion/src/main/kotlin/com/github/noamm9/features/impl/dungeon/Ragnarock.kt
+Blob: 76edc5dd4fe620f771649059054b451019a13054
+License: https://github.com/Noamm9/NoammAddons/blob/multiversion/LICENSE
+
+Slate follows the Strength Gained calculation: read the weapon's total
+Strength stat from its tooltip, multiply by 1.5, and round to the nearest
+integer. Parenthetical breakdown values are already included in the total.
+Slate additionally accepts comma-separated and decimal tooltip stats, keeps
+a snapshot during the pending cast, and displays the result beside the
+existing Rag Casted title instead of sending a chat message.
