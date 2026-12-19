@@ -119,11 +119,11 @@ public final class RagTimer {
         STATE.clear();
     }
 
-    private static void preview() {
+    private static void preview(boolean cast) {
         var client = Minecraft.getInstance();
         if (client.player == null || client.level == null) return;
         syncLevel(client);
-        STATE.preview();
+        STATE.preview(cast);
         MinecraftGuiAccess.setScreen(client, null);
     }
 
@@ -134,20 +134,22 @@ public final class RagTimer {
             || MinecraftGuiAccess.hudHidden(client) || MinecraftGuiAccess.screen(client) instanceof SlateHudScreen) return;
         String text = STATE.text(config.showLabel, config.showChannel, config.milliseconds);
         if (text == null) return;
-        String cast = config.showCastAlert && STATE.castAlert() ? config.castAlertText : null;
+        String cast = config.showCastAlert && (STATE.castAlert() || STATE.previewCastAlert()) ? config.castAlertText : null;
         if (cast != null && cast.isBlank()) cast = null;
-        int width = Math.max(client.font.width(text), cast == null ? 0 : client.font.width(cast));
-        float scale = (float) Math.min(config.scale, Math.max(1, graphics.guiWidth() - 16) / (double) Math.max(1, width));
-        float halfHeight = client.font.lineHeight * scale / 2;
-        float top = halfHeight + (cast == null ? 0 : (client.font.lineHeight + 2) * scale);
-        float y = (float) Math.clamp(graphics.guiHeight() * config.verticalPercent / 100, top, Math.max(top, graphics.guiHeight() - halfHeight));
+        var layout = RagTitleLayout.layout(graphics.guiWidth(), graphics.guiHeight(), client.font.lineHeight,
+            client.font.width(text), cast == null ? 0 : client.font.width(cast),
+            config.scale, config.castAlertScale, config.verticalPercent);
+        if (layout.timer() == null) return;
+        drawTitle(graphics, client, text, layout.timer(), STATE.buff() ? config.buffRgb : config.channelRgb);
+        if (cast != null && layout.cast() != null) drawTitle(graphics, client, cast, layout.cast(), config.buffRgb);
+    }
+
+    private static void drawTitle(GuiGraphicsExtractor graphics, Minecraft client, String text, RagTitleLayout.Line line, int rgb) {
         graphics.pose().pushMatrix();
-        graphics.pose().translate(graphics.guiWidth() / 2f, y);
-        graphics.pose().scale(scale, scale);
+        graphics.pose().translate(graphics.guiWidth() / 2f, line.y());
+        graphics.pose().scale(line.scale(), line.scale());
         graphics.text(client.font, text, -client.font.width(text) / 2, -client.font.lineHeight / 2,
-            0xFF000000 | (STATE.buff() ? config.buffRgb : config.channelRgb), true);
-        if (cast != null) graphics.text(client.font, cast, -client.font.width(cast) / 2,
-            -client.font.lineHeight / 2 - client.font.lineHeight - 2, 0xFF000000 | config.buffRgb, true);
+            0xFF000000 | rgb, true);
         graphics.pose().popMatrix();
     }
 
@@ -162,13 +164,18 @@ public final class RagTimer {
             value -> { config.showLabel = value; config.save(); }));
         module.add(new GuiSetting.Toggle("cast-alert", "Cast alert", () -> config.showCastAlert,
             value -> { config.showCastAlert = value; config.save(); })
-            .description("Shows Rag Casted for two seconds above the timer after a successful cast."));
+            .description("Shows Rag Casted as a separate title for two seconds after a successful cast."));
         module.add(new GuiSetting.Text("cast-alert-text", "Cast alert text", false, 160, () -> config.castAlertText,
             value -> { config.castAlertText = value; config.save(); }).visibleWhen(() -> config.showCastAlert));
+        module.add(new GuiSetting.Number("cast-alert-scale", "Cast alert size", 0.5, 8, false, "x", () -> config.castAlertScale,
+            value -> { config.castAlertScale = value; config.save(); }).visibleWhen(() -> config.showCastAlert)
+            .description("Changes only the Rag Casted title. The countdown keeps its own size and position."));
+        module.add(new GuiSetting.Action("preview-cast-alert", "Preview cast alert", () -> preview(true))
+            .visibleWhen(() -> config.showCastAlert));
         module.add(new GuiSetting.Toggle("milliseconds", "Milliseconds", () -> config.milliseconds,
             value -> { config.milliseconds = value; config.save(); })
             .description("Displays the remaining time in milliseconds, for example 9321ms."));
-        module.add(new GuiSetting.Number("scale", "Title size", 0.5, 4, false, "x", () -> config.scale,
+        module.add(new GuiSetting.Number("scale", "Timer size", 0.5, 4, false, "x", () -> config.scale,
             value -> { config.scale = value; config.save(); }));
         module.add(new GuiSetting.Number("position", "Vertical position", 0, 100, true, "%", () -> config.verticalPercent,
             value -> { config.verticalPercent = value; config.save(); }));
@@ -181,7 +188,7 @@ public final class RagTimer {
             .withPicker(() -> MinecraftGuiAccess.setScreen(Minecraft.getInstance(), new CpsColorPickerScreen(parent,
                 "Rag Channel Color", () -> config.channelRgb, value -> config.channelRgb = value & 0xFFFFFF, config::save)))
             .visibleWhen(() -> config.showChannel));
-        module.add(new GuiSetting.Action("preview", "Preview title", RagTimer::preview));
+        module.add(new GuiSetting.Action("preview", "Preview timer", () -> preview(false)));
         module.add(new GuiSetting.Keybind("keybind", "Keybind", () -> config.toggleKeyCode == -1 ? 0 : config.toggleKeyCode,
             value -> { config.toggleKeyCode = value == 0 ? -1 : value; config.save(); }));
         return module;

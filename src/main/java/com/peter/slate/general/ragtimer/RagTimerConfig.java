@@ -18,6 +18,7 @@ public final class RagTimerConfig {
     public String castAlertText = "Rag Casted";
     public boolean milliseconds;
     public double scale = 2;
+    public Double castAlertScale;
     public double verticalPercent = 40;
     public int buffRgb = 0x55FF55;
     public int channelRgb = 0xFFAA00;
@@ -39,6 +40,8 @@ public final class RagTimerConfig {
 
     void normalize() {
         scale = Double.isFinite(scale) ? Math.clamp(scale, 0.5, 4) : 2;
+        castAlertScale = castAlertScale == null || !Double.isFinite(castAlertScale)
+            ? scale : Math.clamp(castAlertScale, 0.5, 8);
         verticalPercent = Double.isFinite(verticalPercent) ? Math.clamp(verticalPercent, 0, 100) : 40;
         buffRgb &= 0xFFFFFF;
         channelRgb &= 0xFFFFFF;

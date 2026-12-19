@@ -16,6 +16,7 @@ public final class RagTimerChecks {
         state();
         cues();
         config();
+        layout();
         wired("com/peter/slate/core/bootstrap/SlateClient", "register");
         wired("com/peter/slate/core/ui/settings/SlateGuiAdapter", "module");
         wired("com/peter/slate/mixin/general/autoclicker/AutoclickerHudMixin", "render");
@@ -119,8 +120,14 @@ public final class RagTimerChecks {
         check(!state.confirm() && !state.buff(), "disable, death or world reset clears pending and active state");
         state.preview();
         check(state.isPreview() && "Rag: 10.0s".equals(state.text(true, true)), "preview uses real countdown presentation");
+        check(!state.castAlert() && !state.previewCastAlert(), "normal timer preview cannot show Rag Casted");
+        state.preview(true);
+        check(!state.castAlert() && state.previewCastAlert(), "explicit cast preview stays separate from server confirmation");
+        clock.addAndGet(2_000_000_000L);
+        check(!state.previewCastAlert() && state.buff(), "cast preview expires while countdown continues");
+        state.preview(true);
         state.arm();
-        check(!state.isPreview() && !state.buff(), "real use replaces preview without pretending to cast");
+        check(!state.isPreview() && !state.buff() && !state.previewCastAlert(), "real use replaces preview without pretending to cast");
         state.clear();
     }
 
@@ -156,9 +163,48 @@ public final class RagTimerChecks {
         var config = new Gson().fromJson("{\"enabled\":false,\"scale\":99,\"verticalPercent\":-20,\"buffRgb\":-1}", RagTimerConfig.class);
         config.normalize();
         check(!config.enabled && config.scale == 4 && config.verticalPercent == 0 && config.buffRgb == 0xFFFFFF, "saved config preserved and bounded");
+        check(config.castAlertScale == 4, "old settings copy the existing title scale into cast size once");
         config.scale = Double.NaN;
         config.normalize();
         check(config.scale == 2 && config.showChannel && config.showLabel, "missing fields and nonfinite values use defaults");
+        check(config.castAlertScale == 4, "changing timer size does not change migrated cast size");
+        config.castAlertScale = 8.0;
+        var saved = new Gson().fromJson(new Gson().toJson(config), RagTimerConfig.class);
+        saved.normalize();
+        check(saved.castAlertScale == 8 && saved.scale == 2, "cast and timer sizes persist independently");
+        config.castAlertScale = Double.POSITIVE_INFINITY;
+        config.normalize();
+        check(config.castAlertScale == 2, "invalid cast size uses the valid timer scale");
+        config.castAlertScale = 99.0;
+        config.normalize();
+        check(config.castAlertScale == 8, "cast title supports sizes above the timer limit");
+    }
+
+    private static void layout() {
+        var small = RagTitleLayout.layout(512, 300, 9, 50, 60, 2, 1, 40);
+        var large = RagTitleLayout.layout(512, 300, 9, 50, 60, 2, 8, 40);
+        var hidden = RagTitleLayout.layout(512, 300, 9, 50, 0, 2, 8, 40);
+        check(small.timer().equals(large.timer()) && small.timer().equals(hidden.timer()),
+            "enlarging or hiding Rag Casted cannot resize or move the countdown");
+        check(small.cast().scale() == 1 && large.cast().scale() == 8, "only cast title enlarges");
+        var wide = RagTitleLayout.layout(512, 300, 9, 50, 1500, 2, 8, 40);
+        check(wide.timer().equals(small.timer()) && wide.cast().scale() < 1,
+            "long custom cast text fits independently without shrinking the countdown");
+        var bigTimer = RagTitleLayout.layout(512, 300, 9, 50, 60, 4, 1, 40);
+        check(bigTimer.cast().scale() == small.cast().scale(), "timer size does not control cast text size");
+        for (double position : new double[]{0, 40, 100}) {
+            var result = RagTitleLayout.layout(320, 80, 9, 70, 90, 4, 8, position);
+            check(result.timer() != null && result.cast() != null, "titles fit small screen at " + position);
+            var timer = result.timer();
+            var cast = result.cast();
+            check(Math.abs(timer.y() - cast.y()) + 0.001 >= 9 * (timer.scale() + cast.scale()) / 2,
+                "large cast title cannot overlap countdown at " + position);
+            for (var line : new RagTitleLayout.Line[]{timer, cast}) {
+                check(line.y() - 9 * line.scale() / 2 >= -0.001 && line.y() + 9 * line.scale() / 2 <= 80.001,
+                    "each title stays inside screen at " + position);
+            }
+        }
+        check(RagTitleLayout.layout(0, 0, 9, 20, 20, 2, 8, 40).timer() == null, "empty viewport does not draw");
     }
 
     private static void wired(String caller, String method) throws Exception {

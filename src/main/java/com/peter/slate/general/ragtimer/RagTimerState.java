@@ -10,6 +10,7 @@ final class RagTimerState {
     private Phase phase = Phase.IDLE;
     private long attemptedAt, channelAt, buffAt;
     private boolean preview;
+    private boolean previewCast;
 
     RagTimerState(LongSupplier clock) { this.clock = clock; }
 
@@ -64,6 +65,7 @@ final class RagTimerState {
     boolean isPreview() { return preview; }
     boolean buff() { tick(); return phase == Phase.BUFF; }
     boolean castAlert() { tick(); return phase == Phase.BUFF && !preview && clock.getAsLong() - buffAt < 2 * SECOND; }
+    boolean previewCastAlert() { tick(); return preview && previewCast && clock.getAsLong() - buffAt < 2 * SECOND; }
 
     String text(boolean label, boolean showChannel) {
         return text(label, showChannel, false);
@@ -83,11 +85,16 @@ final class RagTimerState {
     }
 
     void preview() {
+        preview(false);
+    }
+
+    void preview(boolean cast) {
         clear();
         phase = Phase.BUFF;
         buffAt = clock.getAsLong();
         preview = true;
+        previewCast = cast;
     }
 
-    void clear() { phase = Phase.IDLE; preview = false; attemptedAt = channelAt = buffAt = 0; }
+    void clear() { phase = Phase.IDLE; preview = previewCast = false; attemptedAt = channelAt = buffAt = 0; }
 }
