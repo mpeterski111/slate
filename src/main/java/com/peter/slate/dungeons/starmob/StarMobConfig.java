@@ -12,13 +12,14 @@ import java.nio.file.Path;
 
 public final class StarMobConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("slate-star-mob-esp.json");
-    private static final StarMobConfig INSTANCE = load();
+    private static StarMobConfig instance;
 
     public boolean enabled;
     public String style = "Outline";
     public int lineWidth = 3;
     public int fillOpacity = 25;
+    public int range = 160;
+    public int renderRevision;
     public boolean hideInvisible = true;
     public boolean outlineContrast = true;
     public int starRgb = 0x00FF00;
@@ -26,23 +27,40 @@ public final class StarMobConfig {
     public int miniRgb = 0xFFFF00;
     public int felRgb = 0x00FFFF;
 
-    public static StarMobConfig get() { return INSTANCE; }
+    public static StarMobConfig get() {
+        if (instance == null) instance = load();
+        return instance;
+    }
+
+    private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("slate-star-mob-esp.json"); }
+
+    void normalize() {
+        if (renderRevision == 0 && "Filled".equals(style) && fillOpacity >= 80) {
+            style = "Both";
+            fillOpacity = 25;
+        }
+        renderRevision = 1;
+        if (!"Filled".equals(style) && !"Both".equals(style)) style = "Outline";
+        lineWidth = Math.clamp(lineWidth, 1, 6);
+        fillOpacity = Math.clamp(fillOpacity, 0, 60);
+        range = Math.clamp(range, 16, 256);
+    }
 
     private static StarMobConfig load() {
-        if (Files.isRegularFile(FILE)) {
-            try (var reader = Files.newBufferedReader(FILE)) {
+        if (Files.isRegularFile(file())) {
+            try (var reader = Files.newBufferedReader(file())) {
                 StarMobConfig config = GSON.fromJson(reader, StarMobConfig.class);
                 if (config != null) {
-                    if (!"Filled".equals(config.style) && !"Both".equals(config.style)) config.style = "Outline";
-                    config.lineWidth = Math.clamp(config.lineWidth, 1, 6);
-                    config.fillOpacity = Math.clamp(config.fillOpacity, 5, 100);
+                    config.normalize();
                     return config;
                 }
             } catch (IOException | JsonParseException exception) {
                 SlateClient.LOGGER.error("Couldn't load Star Mob ESP settings", exception);
             }
         }
-        return new StarMobConfig();
+        var config = new StarMobConfig();
+        config.normalize();
+        return config;
     }
 
     public int color(StarMobNames.Kind kind) {
@@ -55,9 +73,10 @@ public final class StarMobConfig {
     }
 
     public void save() {
+        normalize();
         try {
-            Files.createDirectories(FILE.getParent());
-            try (var writer = Files.newBufferedWriter(FILE)) { GSON.toJson(this, writer); }
+            Files.createDirectories(file().getParent());
+            try (var writer = Files.newBufferedWriter(file())) { GSON.toJson(this, writer); }
         } catch (IOException exception) {
             SlateClient.LOGGER.error("Couldn't save Star Mob ESP settings", exception);
         }

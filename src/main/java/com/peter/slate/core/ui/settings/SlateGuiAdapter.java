@@ -183,7 +183,7 @@ final class SlateGuiAdapter implements ClientGuiAdapter {
             com.peter.slate.dungeons.warpcooldown.WarpCooldown.module(screen)
         );
         var starMobs = new GuiModule("star-mob-esp", "Star Mob ESP",
-            "Highlights starred dungeon mobs through walls without glowing.", "Render", false,
+            "Highlights starred mobs through walls within your current dungeon room.", "Render", false,
             () -> com.peter.slate.dungeons.starmob.StarMobConfig.get().enabled,
             com.peter.slate.dungeons.starmob.StarMobEsp::setEnabled);
         var starConfig = com.peter.slate.dungeons.starmob.StarMobConfig.get();
@@ -191,7 +191,9 @@ final class SlateGuiAdapter implements ClientGuiAdapter {
             value -> { starConfig.style = List.of("Outline", "Filled", "Both").get(value); starConfig.save(); });
         number(starMobs, "Outline width", 1, 6, () -> starConfig.lineWidth,
             value -> { starConfig.lineWidth = value; starConfig.save(); }, "");
-        number(starMobs, "Fill opacity", 5, 100, () -> starConfig.fillOpacity,
+        number(starMobs, "Range", 16, 256, () -> starConfig.range,
+            value -> { starConfig.range = value; starConfig.save(); }, " blocks");
+        number(starMobs, "Fill opacity", 0, 60, () -> starConfig.fillOpacity,
             value -> { starConfig.fillOpacity = value; starConfig.save(); }, "%");
         toggle(starMobs, "Hide invisible mobs", () -> starConfig.hideInvisible,
             value -> { starConfig.hideInvisible = value; starConfig.save(); });

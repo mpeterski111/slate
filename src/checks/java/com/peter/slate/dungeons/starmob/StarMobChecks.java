@@ -2,6 +2,9 @@ package com.peter.slate.dungeons.starmob;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.google.gson.Gson;
+import com.peter.slate.dungeons.highlight.HighlightGeometry;
+import com.peter.slate.dungeons.highlight.HighlightRooms;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
@@ -10,10 +13,13 @@ import net.minecraft.world.phys.Vec3;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public final class StarMobChecks {
     public static void main(String[] args) {
         layout();
+        scope();
+        configuration();
         check(StarMobNames.classify(null) == null, "ignore unnamed entities");
         check(StarMobNames.classify(Component.literal("Zombie")) == null, "ignore unstarred names");
         check(StarMobNames.classify(Component.literal("✯ Zombie")) == null, "ignore white decorative stars");
@@ -89,6 +95,48 @@ public final class StarMobChecks {
         StarMobBoxes.line(new PoseStack().last(), recorder, Vec3.ZERO, new Vec3(0, 0, 1), 0x00FFFFFF, 3);
         check(points.isEmpty(), "invalid, degenerate and invisible tracers emit no vertices");
         System.out.println("Star Mob ESP detection and geometry checks passed.");
+    }
+
+    private static void configuration() {
+        var config = new Gson().fromJson("{\"style\":\"Filled\",\"fillOpacity\":100,\"starRgb\":16777215}", StarMobConfig.class);
+        config.normalize();
+        check(config.style.equals("Both") && config.fillOpacity == 25, "opaque legacy fill migrates to translucent fill and outline");
+        check(config.starRgb == 0xFFFFFF && config.range == 160, "migration preserves colors and adds longer default range");
+        config.style = "Filled";
+        config.fillOpacity = 60;
+        config.normalize();
+        check(config.style.equals("Filled") && config.fillOpacity == 60, "migration runs once and preserves subsequent style choices");
+        config.range = Integer.MAX_VALUE;
+        config.lineWidth = 99;
+        config.fillOpacity = 100;
+        config.normalize();
+        check(config.range == 256 && config.lineWidth == 6 && config.fillOpacity == 60, "settings cap range, line width and opaque fills");
+        config.range = -1;
+        config.fillOpacity = -1;
+        config.normalize();
+        check(config.range == 16 && config.fillOpacity == 0, "range minimum and transparent fill");
+    }
+
+    private static void scope() {
+        var first = new HighlightRooms.Cell(0, 0);
+        var second = new HighlightRooms.Cell(1, 0);
+        var room = new HighlightRooms.Context("room:test", "Test", null, Set.of(first, second), null);
+        var player = new Vec3(-185, 70, -185);
+        var otherTile = new Vec3(-153, 70, -185);
+        check(StarMobScope.visible(room, player, otherTile, 160), "whole multi-tile room stays visible through walls");
+        check(!StarMobScope.visible(room, player, new Vec3(-121, 70, -185), 160), "adjacent room is hidden even within range");
+        check(!StarMobScope.visible(room, new Vec3(-121, 70, -185), player, 160), "leaving cached room immediately hides old targets");
+        check(StarMobScope.visible(null, player, player.add(10, 0, 0), 160), "unknown room safely keeps current tile");
+        check(!StarMobScope.visible(null, player, otherTile, 160), "unknown room does not leak across room boundaries");
+        check(!StarMobScope.visible(null, new Vec3(1000, 70, 1000), new Vec3(1001, 70, 1000), 160), "outside dungeon grid has no fallback highlights");
+        check(StarMobScope.visible(room, player, otherTile, 32), "inclusive range boundary");
+        check(!StarMobScope.visible(room, player, otherTile, 31.9), "range limit enforced");
+        check(!StarMobScope.visible(room, player, otherTile, Double.NaN), "invalid range rejected");
+        check(!StarMobScope.visible(room, player, new Vec3(Double.NaN, 0, 0), 160), "invalid target rejected");
+        var boss = new HighlightRooms.Context("boss:F7", "F7 Boss", null, Set.of(),
+            new HighlightGeometry.Bounds(-8, 0, -8, 134, 256, 147));
+        check(StarMobScope.visible(boss, new Vec3(0, 180, 0), new Vec3(100, 180, 0), 160), "boss room supports targets above regular room height");
+        check(!StarMobScope.visible(boss, new Vec3(0, 180, 0), new Vec3(135, 180, 0), 160), "boss room bounds enforced");
     }
 
     private static void layout() {

@@ -58,6 +58,7 @@ public final class HighlightRooms {
 
     private final Map<Cell, RoomData> identified = new HashMap<>();
     private final Map<Cell, Context> frames = new HashMap<>();
+    private final Map<Cell, Context> areas = new HashMap<>();
     private ClientLevel world;
     private String floor;
     private boolean boss;
@@ -66,10 +67,19 @@ public final class HighlightRooms {
 
     public void reset() {
         world = null; floor = null; boss = false;
-        identified.clear(); frames.clear();
+        identified.clear(); frames.clear(); areas.clear();
     }
 
     public Context current(Minecraft client) {
+        return current(client, true);
+    }
+
+    /** Room membership without requiring a waypoint rotation/blue-corner frame. */
+    public Context currentArea(Minecraft client) {
+        return current(client, false);
+    }
+
+    private Context current(Minecraft client, boolean requireFrame) {
         if (world != client.level) { reset(); world = client.level; }
         if (world == null || client.player == null || client.getCurrentServer() == null) return null;
         String host = client.getCurrentServer().ip.toLowerCase(Locale.ROOT).split(":", 2)[0];
@@ -86,6 +96,7 @@ public final class HighlightRooms {
         }
         if (!cell.inGrid() || (!SlateClient.isInDungeon() && floor == null)) return null;
         if (frames.containsKey(cell)) return frames.get(cell);
+        if (!requireFrame && areas.containsKey(cell)) return areas.get(cell);
         RoomData data = identify(cell);
         if (data == null) return null;
         Set<Cell> cells = new HashSet<>();
@@ -101,6 +112,11 @@ public final class HighlightRooms {
             pending.add(new Cell(next.x, next.z - 1)); pending.add(new Cell(next.x, next.z + 1));
         }
         if (cells.size() != data.tiles()) return null;
+        if (!requireFrame) {
+            Context area = new Context("room:" + data.name, data.name, null, Set.copyOf(cells), null);
+            for (Cell tile : cells) areas.put(tile, area);
+            return area;
+        }
         int minX = cells.stream().mapToInt(Cell::centerX).min().orElseThrow();
         int maxX = cells.stream().mapToInt(Cell::centerX).max().orElseThrow();
         int minZ = cells.stream().mapToInt(Cell::centerZ).min().orElseThrow();
@@ -190,7 +206,7 @@ public final class HighlightRooms {
             String found = floorFrom(text);
             if (found == null && team != null) found = floorFrom(team.getPlayerPrefix().getString() + team.getPlayerSuffix().getString());
             if (found != null) {
-                if (floor != null && !floor.equals(found)) { identified.clear(); frames.clear(); boss = false; }
+                if (floor != null && !floor.equals(found)) { identified.clear(); frames.clear(); areas.clear(); boss = false; }
                 floor = found;
                 return;
             }
