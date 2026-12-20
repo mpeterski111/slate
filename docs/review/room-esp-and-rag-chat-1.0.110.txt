@@ -1,0 +1,38 @@
+slate 1.0.110
+
+rag timer
+Successful casts always write one local chat message, including calculated
+Strength when the weapon tooltip is available. Rag Casted no longer renders
+as a title; the countdown keeps its own size, position and formatting.
+Custom cast text stays supported. Removed legacy title/chat/strength toggles
+cannot suppress the message. Damage and any hotbar swap cancel a pending
+channel immediately. Queued sounds, repeated input and stale server channel
+messages cannot revive the cancelled cast within its old attempt window.
+Damage or swapping after a confirmed buff does not discard that valid buff;
+an explicit server cancellation still clears it.
+
+star mob esp
+Highlights stay visible through walls only inside the current dungeon room.
+Room membership supports multi-tile rooms without requiring a waypoint's
+blue-corner rotation frame. Unknown rooms conservatively use the current
+tile until identification completes. Boss rooms use their existing bounds.
+Changing rooms immediately filters old targets. Range defaults to 160 blocks
+and is adjustable from 16 to 256, subject to entities loaded by the server.
+The old opaque Filled preset migrates once to Both with 25% fill. Fill is
+capped at 60% and outlines have an opaque dark border for contrast. Existing
+colors are preserved. Rendering uses custom boxes without vanilla glow.
+
+validation
+Clean builds and all 34 checks passed separately for Minecraft 26.2 and 26.3.
+New checks cover room boundaries, multi-tile membership, boss bounds, range
+edges, invalid positions, legacy opacity migration and preserved colors.
+Rag regressions cover chat deduplication, old settings, custom text, unknown
+Strength, late damage/swaps, stale acknowledgements and countdown placement.
+Final JAR metadata, required classes/resources and staged/copy hashes checked.
+Minecraft was not launched; live gameplay behavior remains unverified.
+Only the newest pair remains in releases; older JARs were archived outside
+the checkout. First-parent count 132 gives automatic Gradle version 1.0.110.
+
+SHA256
+slate-mc26.2-1.0.110.jar A86EB5AEB15CBC038585AD5C30522CEFE6356248BB33A96A80E9AC864E61D9D0
+slate-mc26.3-1.0.110.jar 561AE8CAEB8725304A64E95325C8C7FD153CF727599E246C8312E4E89DC6498F
