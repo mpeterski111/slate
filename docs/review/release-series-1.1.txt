@@ -1,0 +1,28 @@
+slate 1.1
+
+The displayed release version is now exactly 1.1. Gradle properties, resolved
+version, mod metadata and both release JAR filenames use that same value.
+The existing gameplay features and configuration remain in this release.
+
+Subsequent updates advance 1.1 -> 1.11 -> 1.12 -> 1.13 and onward. Release
+commits after first-parent count 139 drive the sequence. Multiple feature
+commits in one update consume one number. Pending source/build changes
+predict the next release version; its build(release) commit retains that
+number. Unrelated IDE files and local extras do not bump it. Full history
+and explicit version overrides remain supported. The workflow is documented
+in docs/development/versioning.md.
+
+validation
+Clean builds and all 35 check tasks passed separately on Minecraft 26.2
+and 26.3, with automatic versioning enabled and no mod_version override.
+The new checkVersioning task covers the initial release, pending and
+completed releases, the requested 1.11/1.12/1.13 sequence and 1.19 -> 1.20.
+Existing 34 module, mixin, integration and resource checks passed.
+Both final JAR metadata values, required classes and staged/copy hashes
+were verified. Minecraft was not launched. Only the newest pair remains in
+releases; the old 1.0.117 JARs were archived outside the checkout.
+The final release commit resolves to 1.1 automatically.
+
+SHA256
+slate-mc26.2-1.1.jar 1EEDEC270669A129E96DEABFA1C3E1D5BDEFD3FE473E8CAA1D48422612B4057B
+slate-mc26.3-1.1.jar CF658C0517B85C9DD05AD4C504FC1CE8275FC63ECDC7B273E003102F368EF9B8
