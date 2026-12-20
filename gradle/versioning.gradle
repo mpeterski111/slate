@@ -1,27 +1,65 @@
 def baseVersion = project.mod_version.toString()
+
+// The first release is 1.1; later releases are 1.11, 1.12, ... 1.19, 1.20.
+// Several feature commits in one release consume only one version number.
+def releaseVersion = { String base, int completed, boolean pending ->
+	if (!(base ==~ /\d+\.\d+/) || completed < 0) {
+		throw new GradleException('The release series requires a two-part base version and a nonnegative release count.')
+	}
+	int step = Math.max(0, completed + (pending ? 1 : 0) - 1)
+	if (step == 0) return base
+	def (major, minor) = base.tokenize('.')
+	return "${major}.${(minor + '0').toInteger() + step}"
+}
+
 version = baseVersion
 if (file('.git').exists() && !gradle.startParameter.projectProperties.containsKey('mod_version')) {
-	// Release 1.0.81 anchors this first-parent count. New commits bump the
-	// patch version without depending on hashes changed by message rewrites.
-	def versionBaselineCount = 103
-	def shallow = providers.exec {
-		commandLine 'git', 'rev-parse', '--is-shallow-repository'
-		ignoreExitValue = true
+	// Release 1.0.117 ends at first-parent count 139. Count only subsequent
+	// build(release) commits, without depending on hashes changed by history edits.
+	def versionBaselineCount = 139
+	def gitOutput = { List<String> arguments ->
+		def result = providers.exec {
+			commandLine(['git'] + arguments)
+			ignoreExitValue = true
+		}
+		if (result.result.get().exitValue != 0) {
+			throw new GradleException('Version history is unavailable. Fetch full Git history or pass -Pmod_version=<version>.')
+		}
+		return result.standardOutput.asText.get().trim()
 	}
-	if (shallow.result.get().exitValue != 0 || shallow.standardOutput.asText.get().trim() != 'false') {
+	if (gitOutput(['rev-parse', '--is-shallow-repository']) != 'false') {
 		throw new GradleException('Full Git history is required for versioning. Fetch full history or pass -Pmod_version=<version>.')
 	}
-	def gitVersion = providers.exec {
-		commandLine 'git', 'rev-list', '--first-parent', '--count', 'HEAD'
-		ignoreExitValue = true
-	}
-	if (gitVersion.result.get().exitValue != 0) {
-		throw new GradleException('Version history is unavailable. Fetch full Git history or pass -Pmod_version=<version>.')
-	}
-	def releaseCommits = gitVersion.standardOutput.asText.get().trim().toInteger() - versionBaselineCount
-	if (releaseCommits < 0) {
+	int commits = gitOutput(['rev-list', '--first-parent', '--count', 'HEAD']).toInteger() - versionBaselineCount
+	if (commits < 0) {
 		throw new GradleException('Version baseline is unavailable. Pass -Pmod_version=<version> for historical builds.')
 	}
-	def (major, minor, patch) = baseVersion.tokenize('.')
-	version = "${major}.${minor}.${patch.toInteger() + releaseCommits}"
+	def subjects = commits == 0 ? [] : gitOutput(['log', '--first-parent', "-n${commits}", '--format=%s', 'HEAD']).readLines()
+	def isRelease = { String subject -> subject.startsWith('build(release):') }
+	int completed = subjects.count { isRelease(it) }
+	boolean pending = !subjects.isEmpty() && !isRelease(subjects.first())
+	if (!pending) {
+		// Ignore unrelated IDE files and local extras when predicting the next release.
+		pending = !gitOutput(['status', '--porcelain', '--untracked-files=normal', '--',
+			'src', 'gradle', 'gradle.properties', 'build.gradle', 'settings.gradle', 'tools']).isEmpty()
+	}
+	version = releaseVersion(baseVersion, completed, pending)
 }
+
+def versionCheck = tasks.register('checkVersioning') {
+	group = 'verification'
+	description = 'Checks the requested release sequence and pending-release behavior.'
+	doLast {
+		[
+			[0, false, '1.1'], [0, true, '1.1'], [1, false, '1.1'],
+			[1, true, '1.11'], [2, false, '1.11'], [2, true, '1.12'],
+			[3, false, '1.12'], [3, true, '1.13'], [4, false, '1.13'],
+			[10, false, '1.19'], [10, true, '1.20'], [11, false, '1.20']
+		].each { completed, pending, expected ->
+			def actual = releaseVersion('1.1', completed as int, pending as boolean)
+			if (actual != expected) throw new GradleException("Version sequence mismatch: ${actual}, expected ${expected}")
+		}
+		println 'Release versions advance 1.1 -> 1.11 -> 1.12 -> 1.13, once per release.'
+	}
+}
+tasks.named('check') { dependsOn versionCheck }
