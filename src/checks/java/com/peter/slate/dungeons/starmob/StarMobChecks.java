@@ -14,15 +14,20 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
 
 public final class StarMobChecks {
     public static void main(String[] args) {
         layout();
         scope();
         configuration();
+        association();
+        fillVisibility();
         check(StarMobNames.classify(null) == null, "ignore unnamed entities");
         check(StarMobNames.classify(Component.literal("Zombie")) == null, "ignore unstarred names");
-        check(StarMobNames.classify(Component.literal("✯ Zombie")) == null, "ignore white decorative stars");
+        check(StarMobNames.classify(Component.literal("✯ Zombie")) == StarMobNames.Kind.STAR, "recolored dungeon stars still identify mobs");
+        check(StarMobNames.classify(Component.literal("★ Zombie")) == null, "other decorative star symbols are ignored");
+        check(StarMobNames.classify(Component.literal("§6✯ §cWithermancer")) == StarMobNames.Kind.TANK, "legacy formatted markers do not need component colors");
         check(StarMobNames.classify(star("Zombie")) == StarMobNames.Kind.STAR, "ordinary starred mob");
         check(StarMobNames.classify(star("Withermancer")) == StarMobNames.Kind.TANK, "tank category");
         check(StarMobNames.classify(star("Lost Adventurer")) == StarMobNames.Kind.MINI, "miniboss category");
@@ -109,21 +114,90 @@ public final class StarMobChecks {
     private static void configuration() {
         var config = new Gson().fromJson("{\"style\":\"Filled\",\"fillOpacity\":100,\"starRgb\":16777215}", StarMobConfig.class);
         config.normalize();
-        check(config.style.equals("Both") && config.fillOpacity == 25, "opaque legacy fill migrates to translucent fill and outline");
+        check(config.style.equals("Outline") && config.fillOpacity == 15 && !config.hideInvisible,
+            "opaque legacy fill migrates to clear outlines with invisible mobs included");
         check(config.starRgb == 0xFFFFFF && config.range == 160, "migration preserves colors and adds longer default range");
         config.style = "Filled";
-        config.fillOpacity = 60;
+        config.fillOpacity = 40;
+        config.hideInvisible = true;
         config.normalize();
-        check(config.style.equals("Filled") && config.fillOpacity == 60, "migration runs once and preserves subsequent style choices");
+        check(config.style.equals("Filled") && config.fillOpacity == 40 && config.hideInvisible, "migration runs once and preserves subsequent style and visibility choices");
         config.range = Integer.MAX_VALUE;
         config.lineWidth = 99;
         config.fillOpacity = 100;
         config.normalize();
-        check(config.range == 256 && config.lineWidth == 6 && config.fillOpacity == 60, "settings cap range, line width and opaque fills");
+        check(config.range == 256 && config.lineWidth == 6 && config.fillOpacity == 40, "settings cap range, line width and opaque fills");
         config.range = -1;
         config.fillOpacity = -1;
         config.normalize();
         check(config.range == 16 && config.fillOpacity == 0, "range minimum and transparent fill");
+        var previousRelease = new Gson().fromJson("{\"renderRevision\":1,\"style\":\"Both\",\"fillOpacity\":25,\"hideInvisible\":true}", StarMobConfig.class);
+        previousRelease.normalize();
+        check(!previousRelease.hideInvisible && previousRelease.style.equals("Both") && previousRelease.fillOpacity == 25,
+            "existing transparent custom style stays while hidden mobs are restored once");
+    }
+
+    private static void fillVisibility() {
+        int near = StarMobVisuals.fillColor(0xFFFFFF, 40, 1);
+        int far = StarMobVisuals.fillColor(0xFFFFFF, 40, 144);
+        check((near >>> 24) <= 16 && (far >>> 24) == 102 && (near & 0xFFFFFF) == 0xFFFFFF,
+            "close white boxes are at most six percent opacity; distant fills retain the setting");
+        check(StarMobVisuals.fillColor(0x00FFFF, 0, 10) == 0, "disabled fill emits no color");
+        check(StarMobVisuals.fillColor(0x00FFFF, 100, 144) >>> 24 == 102, "bad opacity cannot make opaque boxes");
+        check(StarMobVisuals.fillColor(0xFFFFFF, 40, Double.NaN) == 0, "invalid distance does not draw");
+        int last = 0;
+        for (int distance = 0; distance <= 30; distance++) {
+            int alpha = StarMobVisuals.fillColor(0x55FFFF, 25, distance * distance) >>> 24;
+            check(alpha >= last && alpha <= 64, "fill smoothly fades near camera without overshooting its setting");
+            last = alpha;
+        }
+    }
+
+    private static void association() {
+        var box = new AABB(-0.3, 0, -0.3, 0.3, 2, 0.3);
+        var first = new StarMobAssociation.Body(9, box);
+        var second = new StarMobAssociation.Body(10, box.move(0.02, 0, 0));
+        var a = new StarMobAssociation.Tag(100, new Vec3(0, 3, 0), 9);
+        var b = new StarMobAssociation.Tag(101, new Vec3(0.02, 3, 0), 10);
+        for (float height : new float[]{0, 1, 1.975f}) {
+            var attachment = net.minecraft.world.entity.EntityDimensions.fixed(0.5f, height).attachments()
+                .getNullable(net.minecraft.world.entity.EntityAttachment.NAME_TAG, 0, 0);
+            check(attachment != null, "Minecraft provides the armor stand name-tag anchor");
+            var anchor = new Vec3(0, 2 - height, 0).add(attachment);
+            var label = new StarMobAssociation.Tag(100, anchor, 9);
+            check(StarMobAssociation.match(List.of(label), List.of(first), Map.of()).equals(Map.of(100, 9)),
+                "marker, small and normal stands match by their visible label height");
+        }
+        var both = StarMobAssociation.match(List.of(a, b), List.of(first, second), Map.of());
+        check(both.equals(Map.of(100, 9, 101, 10)), "overlapping starred mobs each get their own body rather than disappearing");
+        check(StarMobAssociation.match(List.of(b, a), List.of(second, first), both).equals(both), "input order does not flicker crowded bindings");
+        check(StarMobAssociation.match(List.of(a), List.of(), Map.of()).isEmpty(), "unloaded body is not fabricated");
+        check(StarMobAssociation.match(List.of(a), List.of(first), Map.of()).equals(Map.of(100, 9)), "late-spawning last mob is matched on the next update");
+        check(StarMobAssociation.match(List.of(), List.of(first), both).isEmpty(), "removed marker clears old binding");
+        check(StarMobAssociation.match(List.of(a), List.of(), both).isEmpty(), "removed body clears old binding");
+        var misleadingId = new StarMobAssociation.Tag(100, new Vec3(0, 3, 0), 10);
+        check(StarMobAssociation.match(List.of(misleadingId), List.of(first,
+            new StarMobAssociation.Body(10, box.move(0.55, 0, 0))), Map.of()).get(100) == 9,
+            "a wrong entity ID cannot override a clearly closer mob");
+        var unknownId = new StarMobAssociation.Tag(100, new Vec3(0, 3, 0), 999);
+        check(StarMobAssociation.match(List.of(unknownId), List.of(first,
+            new StarMobAssociation.Body(10, box)), Map.of(100, 10)).get(100) == 10,
+            "previous binding resolves overlapping bodies without hopping");
+        var constrained = new StarMobAssociation.Tag(101, new Vec3(-0.6, 3, 0), 999);
+        var reassigned = StarMobAssociation.match(List.of(a, constrained), List.of(first,
+            new StarMobAssociation.Body(10, box.move(0.6, 0, 0))), Map.of());
+        check(reassigned.equals(Map.of(100, 10, 101, 9)), "matching relocates a flexible tag instead of dropping the only candidate for another mob");
+        var floorTag = new StarMobAssociation.Tag(102, new Vec3(0, 0, 0), 9);
+        var invalidTag = new StarMobAssociation.Tag(103, new Vec3(Double.NaN, 3, 0), 9);
+        check(StarMobAssociation.match(List.of(floorTag, invalidTag), List.of(first), Map.of()).isEmpty(),
+            "wrong elevation and invalid positions cannot select a nearby mob");
+        for (int step = 0; step < 40; step++) {
+            double x = -5 + step * 0.25;
+            var moving = new StarMobAssociation.Tag(100, new Vec3(x, 3, -4), 9);
+            var body = new StarMobAssociation.Body(9, box.move(x, 0, -4));
+            both = StarMobAssociation.match(List.of(moving), List.of(body), both);
+            check(both.equals(Map.of(100, 9)), "moving target is refreshed on every tick across spatial cells");
+        }
     }
 
     private static void scope() {
@@ -167,11 +241,6 @@ public final class StarMobChecks {
         check(StarMobLayout.tagFits(new Vec3(10, 25, 30), scaled), "tag directly above scaled body");
         check(!StarMobLayout.tagFits(new Vec3(100, 25, 30), scaled), "wrong ID at distant body rejected");
         check(!StarMobLayout.tagFits(new Vec3(10, 40, 30), scaled), "wrong ID at different elevation rejected");
-        var body = new StarMobLayout.Body(9, scaled);
-        check(StarMobLayout.nearestBody(new Vec3(10, 25, 30), List.of(body)) == 9, "spatial fallback handles shifted entity IDs");
-        check(StarMobLayout.nearestBody(new Vec3(10, 25, 30), List.of(body,
-            new StarMobLayout.Body(10, scaled.move(0.05, 0, 0)))) == -1, "overlapping bodies do not get arbitrary highlights");
-        check(StarMobLayout.nearestBody(new Vec3(10, 25, 30), List.of()) == -1, "unloaded body has no fallback");
     }
 
     private static void close(double actual, double expected, String message) {

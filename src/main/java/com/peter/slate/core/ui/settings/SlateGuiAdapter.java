@@ -193,7 +193,7 @@ final class SlateGuiAdapter implements ClientGuiAdapter {
             value -> { starConfig.lineWidth = value; starConfig.save(); }, "");
         number(starMobs, "Range", 16, 256, () -> starConfig.range,
             value -> { starConfig.range = value; starConfig.save(); }, " blocks");
-        number(starMobs, "Fill opacity", 0, 60, () -> starConfig.fillOpacity,
+        number(starMobs, "Fill opacity", 0, 40, () -> starConfig.fillOpacity,
             value -> { starConfig.fillOpacity = value; starConfig.save(); }, "%");
         toggle(starMobs, "Hide invisible mobs", () -> starConfig.hideInvisible,
             value -> { starConfig.hideInvisible = value; starConfig.save(); });

@@ -17,10 +17,10 @@ public final class StarMobConfig {
     public boolean enabled;
     public String style = "Outline";
     public int lineWidth = 3;
-    public int fillOpacity = 25;
+    public int fillOpacity = 15;
     public int range = 160;
     public int renderRevision;
-    public boolean hideInvisible = true;
+    public boolean hideInvisible;
     public boolean outlineContrast = true;
     public int starRgb = 0x00FF00;
     public int tankRgb = 0xFF0000;
@@ -36,13 +36,14 @@ public final class StarMobConfig {
 
     void normalize() {
         if (renderRevision == 0 && "Filled".equals(style) && fillOpacity >= 80) {
-            style = "Both";
-            fillOpacity = 25;
+            style = "Outline";
+            fillOpacity = 15;
         }
-        renderRevision = 1;
+        if (renderRevision < 2) hideInvisible = false;
+        renderRevision = 2;
         if (!"Filled".equals(style) && !"Both".equals(style)) style = "Outline";
         lineWidth = Math.clamp(lineWidth, 1, 6);
-        fillOpacity = Math.clamp(fillOpacity, 0, 60);
+        fillOpacity = Math.clamp(fillOpacity, 0, 40);
         range = Math.clamp(range, 16, 256);
     }
 
