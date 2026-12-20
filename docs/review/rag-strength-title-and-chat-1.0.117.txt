@@ -1,0 +1,39 @@
+slate 1.0.117
+
+chat prefix
+Slate's shared chat prefix uses pink brackets (#FF85C0), a light-blue name
+(#55AAFF) and a white trailing space. Other messages retain their body colors.
+
+rag chat and strength title
+Confirmed Rag casts say '[slate] Your ragnarock casted for 855 strength',
+using the actual calculated amount. No quotes, bonus sign or parentheses
+are added. The Rag body is always white, independent of buff/title colors.
+Old Rag Casted shout prefixes migrate to the new wording. Custom prefixes
+remain supported. Missing stats produce a cast confirmation without a made-up
+amount. Existing cast deduplication and interruption handling remain in place.
+
+An optional strength-only title, such as '855 strength', appears for two
+seconds after success. It has independent scale and color settings inside
+Rag Timer. Position strength title opens a focused HUD editor; /pu hud also
+contains Rag Strength in its preview picker. Left-drag moves it, scrolling
+resizes it and hovering + R resets only its position and size. Positions save
+on release/close and clamp to the current viewport. Countdown layout/settings
+are independent. Channel attempts, unknown strength, cancelled casts and
+countdown previews cannot claim a real strength title. The HUD editor uses
+a labeled sample without firing a cast or writing chat. No new module added.
+
+validation
+Clean builds and all 34 check tasks passed on Minecraft 26.2 and 26.3.
+Regressions cover legacy message migration, custom text, exact unquoted
+wording, unavailable/zero strength, prefix/body colors, duplicate cues,
+two-second title expiry, cancellation, preview behavior, persisted independent
+settings and viewport fitting without moving/resizing the countdown.
+Existing module, mixin, packet and asset checks passed. Final JAR metadata,
+required classes and staged/copy hashes verified. Minecraft was not launched;
+live gameplay and HUD input behavior remain unverified in game.
+Only the newest release pair remains; older JARs archived outside the checkout.
+First-parent count 139 gives automatic Gradle version 1.0.117.
+
+SHA256
+slate-mc26.2-1.0.117.jar 2FF3DA422651B49F38B5CFB71FEA0E7774A8D331094B15C28953E69033500B40
+slate-mc26.3-1.0.117.jar AE801A9406FB57277BD28E79C9066B0CE3642DAC0685A4231BA2FBE9A47F8E22
