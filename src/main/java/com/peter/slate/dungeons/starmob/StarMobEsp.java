@@ -25,10 +25,11 @@ import java.util.Map;
 
 /** Blade's name-tag/body association, rendered as boxes without changing entity glow. */
 public final class StarMobEsp {
-    private record Target(LivingEntity entity, ArmorStand tag, StarMobNames.Kind kind) { }
+    private record Target(LivingEntity entity, ArmorStand tag, StarMobNames.Kind kind, boolean shadowAssassin) { }
     private record Box(AABB bounds, int rgb) { }
 
     private static final Map<Integer, ArmorStand> tags = new HashMap<>();
+    private static final Map<Integer, Player> players = new HashMap<>();
     private static final HighlightRooms ROOMS = new HighlightRooms();
     private static HighlightRooms.Context room;
     private static HighlightRooms.Cell playerCell;
@@ -43,10 +44,12 @@ public final class StarMobEsp {
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             syncLevel(world);
             if (entity instanceof ArmorStand stand) tags.put(stand.getId(), stand);
+            else if (entity instanceof Player player) players.put(player.getId(), player);
         });
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
             if (world != level) return;
             tags.remove(entity.getId());
+            players.remove(entity.getId());
             targets = targets.stream().filter(target -> target.entity != entity && target.tag != entity).toList();
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> syncLevel(null));
@@ -67,6 +70,7 @@ public final class StarMobEsp {
         if (world == level) return;
         level = world;
         tags.clear();
+        players.clear();
         targets = List.of();
         tick = 0;
         active = false;
@@ -113,14 +117,24 @@ public final class StarMobEsp {
                 living = candidates.stream().filter(candidate -> candidate.getId() == id).findFirst().orElse(null);
             }
             if (living != null && StarMobScope.visible(room, playerPosition, living.position(), range))
-                found.put(living.getId(), new Target(living, tag, kind));
+                found.put(living.getId(), new Target(living, tag, kind,
+                    StarMobNames.isShadowAssassin(tag.getCustomName().getString())));
+        }
+        // Player-shaped dungeon NPCs can use their own name instead of a starred armor-stand tag.
+        for (Player player : players.values()) {
+            if (player == client.player || !player.isAlive() || player.isRemoved()
+                || !StarMobNames.isShadowAssassin(player.getGameProfile().name())
+                || !StarMobScope.visible(room, playerPosition, player.position(), range)) continue;
+            found.put(player.getId(), new Target(player, null, StarMobNames.Kind.MINI, true));
         }
         targets = found.values().stream().sorted(Comparator.comparingInt(target -> target.entity.getId())).toList();
     }
 
     private static boolean isBody(Minecraft client, LivingEntity body) {
         return !(body instanceof ArmorStand) && body.isAlive() && !body.isRemoved()
-            && (!(body instanceof Player player) || (client.getConnection() != null
+            && body != client.player
+            && (!(body instanceof Player player) || StarMobNames.isShadowAssassin(player.getGameProfile().name())
+                || (client.getConnection() != null
                 && client.getConnection().getPlayerInfo(player.getUUID()) == null));
     }
 
@@ -136,9 +150,11 @@ public final class StarMobEsp {
         List<Box> frame = new ArrayList<>(targets.size());
         for (Target target : targets) {
             LivingEntity entity = target.entity;
-            if (target.tag.isRemoved() || !isBody(client, entity) || (config.hideInvisible && entity.isInvisible())) continue;
-            if (!StarMobScope.visible(room, client.player.position(), entity.position(), config.range)
-                || StarMobNames.classify(target.tag.getCustomName()) == null) continue;
+            if (!isBody(client, entity) || (config.hideInvisible && entity.isInvisible() && !target.shadowAssassin)) continue;
+            if (target.tag != null && (target.tag.isRemoved() || StarMobNames.classify(target.tag.getCustomName()) == null)) continue;
+            if (target.tag == null && (!(entity instanceof Player player)
+                || !StarMobNames.isShadowAssassin(player.getGameProfile().name()))) continue;
+            if (!StarMobScope.visible(room, client.player.position(), entity.position(), config.range)) continue;
             AABB box = StarMobLayout.box(entity.getBoundingBox(), entity.position(), entity.getPosition(partialTick), camera.pos);
             if (box == null || box.contains(0, 0, 0)) continue;
             frame.add(new Box(box, config.color(target.kind) & 0xFFFFFF));

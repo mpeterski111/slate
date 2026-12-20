@@ -183,7 +183,7 @@ final class SlateGuiAdapter implements ClientGuiAdapter {
             com.peter.slate.dungeons.warpcooldown.WarpCooldown.module(screen)
         );
         var starMobs = new GuiModule("star-mob-esp", "Star Mob ESP",
-            "Highlights starred mobs through walls within your current dungeon room.", "Render", false,
+            "Highlights starred mobs and Shadow Assassins through walls within your current dungeon room.", "Render", false,
             () -> com.peter.slate.dungeons.starmob.StarMobConfig.get().enabled,
             com.peter.slate.dungeons.starmob.StarMobEsp::setEnabled);
         var starConfig = com.peter.slate.dungeons.starmob.StarMobConfig.get();

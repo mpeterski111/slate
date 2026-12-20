@@ -26,6 +26,15 @@ public final class StarMobChecks {
         check(StarMobNames.classify(star("Zombie")) == StarMobNames.Kind.STAR, "ordinary starred mob");
         check(StarMobNames.classify(star("Withermancer")) == StarMobNames.Kind.TANK, "tank category");
         check(StarMobNames.classify(star("Lost Adventurer")) == StarMobNames.Kind.MINI, "miniboss category");
+        check(StarMobNames.classify(star("Shadow Assassin")) == StarMobNames.Kind.MINI, "starred Shadow Assassin");
+        check(StarMobNames.classify(Component.literal("Shadow Assassin")) == StarMobNames.Kind.MINI, "unstarred Shadow Assassin NPC name");
+        check(StarMobNames.classify(Component.literal("[Lv200] Shadow Assassin 20M/20M❤").withStyle(ChatFormatting.RED))
+            == StarMobNames.Kind.MINI, "unstarred Shadow Assassin tag with level and health");
+        check(StarMobNames.isShadowAssassin("§cShadow Assassin §a1,234.5k❤"), "legacy formatted Shadow Assassin name");
+        check(!StarMobNames.isShadowAssassin(null) && !StarMobNames.isShadowAssassin("ShadowAssassin")
+            && !StarMobNames.isShadowAssassin("Shadow Assassin's Chestplate")
+            && !StarMobNames.isShadowAssassin("Player hit Shadow Assassin"), "player names, item names and unrelated text do not match");
+        check(StarMobNames.classify(Component.literal("Lost Adventurer")) == null, "ordinary unstarred mobs keep existing filtering");
         check(StarMobNames.classify(star("Fel")) == StarMobNames.Kind.FEL, "fel category");
         check(StarMobNames.classify(Component.literal("✯ Zombie").withStyle(ChatFormatting.GOLD))
             == StarMobNames.Kind.STAR, "root-level star styles");
