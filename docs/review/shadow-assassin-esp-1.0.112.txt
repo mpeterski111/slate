@@ -1,0 +1,27 @@
+slate 1.0.112
+
+Star Mob ESP recognizes Shadow Assassins without a gold star. Detection accepts
+their NPC profile name or a matching name tag, including level, health and
+legacy formatting. Player-shaped NPCs are cached on entity load and removed
+on unload/disconnect. Direct NPC detection does not depend on a separate
+armor-stand tag or a missing tab entry. The local player remains excluded.
+Shadow Assassins use the existing Minibosses color and rendering settings,
+with an exception to Hide invisible mobs so their outline persists while
+invisible. Existing room/range limits, through-wall rendering, blindness and
+HUD guards stay in place. Ordinary unstarred mobs remain excluded. No new
+module, vanilla glow, server command or per-frame world scan is added.
+
+validation
+Clean builds and all 34 check tasks passed for Minecraft 26.2 and 26.3.
+Added detection regressions for starred/unstarred Shadow Assassins, styled
+tags, level/health suffixes and legacy formatting. Player usernames, item
+names, unrelated text and ordinary unstarred mobs do not match. Existing
+room/range, opacity, geometry and other module checks remain passing.
+Final JAR metadata, required classes and staged/copy hashes verified.
+Minecraft was not launched; live gameplay behavior remains unverified.
+Only the newest pair remains in releases; older JARs archived outside the
+checkout. First-parent count 134 gives automatic Gradle version 1.0.112.
+
+SHA256
+slate-mc26.2-1.0.112.jar 732375B2107CCB2B9807342F1A539B0CB452B15A1D0B0B8DAF9705E6D11115F2
+slate-mc26.3-1.0.112.jar EDA04547C959FE99BAC0B0E81D62A96B56FC2862670DB4508FC3DA92FBC7512E
