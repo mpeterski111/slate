@@ -27,6 +27,7 @@ public final class RagTimerChecks {
         wired("com/peter/slate/mixin/f7/DungeonTimingPacketMixin", "onGamePacket");
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        chat();
         check(!SoundEvents.WOLF_SOUNDS.isEmpty(), "Minecraft wolf sound variants available");
         for (var variant : SoundEvents.WOLF_SOUNDS.values()) {
             var id = variant.adultSounds().deathSound().value().location();
@@ -49,12 +50,10 @@ public final class RagTimerChecks {
         check(!state.confirm(), "unrelated cast cue without a local use cannot start timer");
         check(state.arm(), "first local attempt arms detection");
         check(state.text(true, true) == null && !state.buff(), "a click alone does not claim a channel or buff");
-        check(!state.castAlert(), "a click alone cannot show Rag Casted");
         check(!state.arm(), "holding right-click does not reset the attempt");
         clock.set(200_000_000L);
         state.acknowledge();
         check("Rag channel: 3.0s".equals(state.text(true, true)), "server acknowledgement starts channel title");
-        check(!state.castAlert(), "channel acknowledgement cannot show a successful cast");
         check("Rag channel: 3000ms".equals(state.text(true, true, true)), "channel milliseconds");
         check(state.text(true, false) == null, "channel title can be hidden");
         clock.set(700_000_000L);
@@ -63,7 +62,6 @@ public final class RagTimerChecks {
         check(!state.confirm(), "immediate unrelated sound cannot finish a three-second channel");
         clock.set(3_200_000_000L);
         check(state.confirm(), "server cast confirms buff");
-        check(state.castAlert(), "confirmed server cast starts Rag Casted alert");
         check("Rag: 10.0s".equals(state.text(true, true)), "buff gets a full ten seconds after confirmation");
         check(!state.confirm() && !state.arm(), "duplicate sound and clicks cannot extend active buff");
         clock.set(3_879_000_000L);
@@ -75,7 +73,7 @@ public final class RagTimerChecks {
         state.swapped();
         check("9.3s".equals(state.text(false, true)), "confirmed buff survives weapon swaps");
         clock.set(5_200_000_000L);
-        check(!state.castAlert() && state.buff(), "cast alert ends after two seconds while buff countdown continues");
+        check(state.buff(), "confirmed buff countdown continues after two seconds");
         clock.set(13_200_000_000L);
         check(state.text(true, true) == null && !state.buff(), "title disappears exactly at expiry");
         check(state.text(true, true, true) == null, "no stuck zero-millisecond title");
@@ -86,6 +84,7 @@ public final class RagTimerChecks {
         state.cancel();
         clock.addAndGet(2_000_000_000L);
         check(!state.confirm() && state.text(true, true) == null, "cancelled channel cannot later become a buff");
+        clock.addAndGet(6_000_000_001L);
         state.arm();
         state.acknowledge();
         clock.addAndGet(3_100_000_000L);
@@ -98,11 +97,12 @@ public final class RagTimerChecks {
         state.swapped();
         clock.addAndGet(2_500_000_000L);
         check(!state.confirm(), "early weapon swap cancels pending channel");
+        clock.addAndGet(6_000_000_001L);
         state.arm();
         state.acknowledge();
-        clock.addAndGet(3_000_000_000L);
+        clock.addAndGet(2_800_000_000L);
         state.swapped();
-        check(state.confirm(), "late swap allows already-cast server cue in transit");
+        check(state.text(true, true) == null && !state.confirm(), "late swap immediately clears channel and rejects an in-flight cast sound");
         state.clear();
         state.arm();
         state.acknowledge(1);
@@ -110,8 +110,7 @@ public final class RagTimerChecks {
         state.rejectAttempt();
         check(state.pending(), "repeat-click cooldown does not cancel an acknowledged channel");
         clock.addAndGet(1_000_000_000L);
-        state.swapped();
-        check(state.confirm(), "late acknowledgement and weapon swap can still confirm cast");
+        check(state.confirm(), "late acknowledgement can confirm while the casting weapon remains held");
         state.clear();
         state.arm();
         state.rejectAttempt();
@@ -123,14 +122,9 @@ public final class RagTimerChecks {
         check(!state.confirm() && !state.buff(), "disable, death or world reset clears pending and active state");
         state.preview();
         check(state.isPreview() && "Rag: 10.0s".equals(state.text(true, true)), "preview uses real countdown presentation");
-        check(!state.castAlert() && !state.previewCastAlert(), "normal timer preview cannot show Rag Casted");
-        state.preview(true);
-        check(!state.castAlert() && state.previewCastAlert(), "explicit cast preview stays separate from server confirmation");
-        clock.addAndGet(2_000_000_000L);
-        check(!state.previewCastAlert() && state.buff(), "cast preview expires while countdown continues");
-        state.preview(true);
+        check(!state.confirm(), "timer preview cannot confirm a real cast");
         state.arm();
-        check(!state.isPreview() && !state.buff() && !state.previewCastAlert(), "real use replaces preview without pretending to cast");
+        check(!state.isPreview() && !state.buff(), "real use replaces preview without pretending to cast");
         state.clear();
     }
 
@@ -163,27 +157,15 @@ public final class RagTimerChecks {
     }
 
     private static void config() {
-        var config = new Gson().fromJson("{\"enabled\":false,\"scale\":99,\"verticalPercent\":-20,\"buffRgb\":-1}", RagTimerConfig.class);
+        var config = new Gson().fromJson("{\"enabled\":false,\"scale\":99,\"verticalPercent\":-20,\"buffRgb\":-1,\"castChat\":false,\"showCastAlert\":false,\"castAlertScale\":8}", RagTimerConfig.class);
         config.normalize();
-        check(!config.enabled && config.scale == 4 && config.verticalPercent == 0 && config.buffRgb == 0xFFFFFF
-            && config.showStrength, "saved config preserved, new strength display enabled, values bounded");
-        check(config.castAlertScale == 4, "old settings copy the existing title scale into cast size once");
+        check(!config.enabled && config.scale == 4 && config.verticalPercent == 0 && config.buffRgb == 0xFFFFFF, "old timer settings preserved and bounded");
         config.scale = Double.NaN;
         config.normalize();
         check(config.scale == 2 && config.showChannel && config.showLabel, "missing fields and nonfinite values use defaults");
-        check(config.castAlertScale == 4, "changing timer size does not change migrated cast size");
-        config.castAlertScale = 8.0;
+        config.castAlertText = "My rag";
         var saved = new Gson().fromJson(new Gson().toJson(config), RagTimerConfig.class);
-        saved.normalize();
-        check(saved.castAlertScale == 8 && saved.scale == 2, "cast and timer sizes persist independently");
-        config.castAlertScale = Double.POSITIVE_INFINITY;
-        config.normalize();
-        check(config.castAlertScale == 2, "invalid cast size uses the valid timer scale");
-        config.castAlertScale = 99.0;
-        config.normalize();
-        check(config.castAlertScale == 8, "cast title supports sizes above the timer limit");
-        config.showStrength = false;
-        check(!new Gson().fromJson(new Gson().toJson(config), RagTimerConfig.class).showStrength, "strength toggle persists");
+        check(saved.castAlertText.equals("My rag") && saved.scale == 2, "cast message and timer preferences persist");
     }
 
     private static void strength() {
@@ -197,11 +179,11 @@ public final class RagTimerChecks {
             check(RagStrength.gained(List.of(invalid)) == -1, "unknown strength is not fabricated: " + invalid);
         }
         check(RagStrength.gained(null) == -1 && RagStrength.gained(List.of()) == -1, "missing tooltip");
-        check("Rag Casted (+497 Strength)".equals(RagStrength.title("Rag Casted", true, 497)), "strength appears beside Rag Casted");
-        check("My rag (+1,800 Strength)".equals(RagStrength.title("My rag", true, 1800)), "custom cast text preserved");
-        check("Rag Casted".equals(RagStrength.title("Rag Casted", false, 497))
-            && "Rag Casted".equals(RagStrength.title("Rag Casted", true, -1)), "toggle off and unavailable stats keep normal alert");
-        check(RagStrength.title(null, true, 497) == null && RagStrength.title("", true, 497).isEmpty(), "hidden alert stays hidden");
+        check("Rag Casted (+497 Strength)".equals(RagStrength.message("Rag Casted", 497)), "strength appears beside Rag Casted");
+        check("My rag (+1,800 Strength)".equals(RagStrength.message("My rag", 1800)), "custom cast text preserved");
+        check("Rag Casted".equals(RagStrength.message("Rag Casted", -1)), "unavailable stats keep normal message");
+        check("Rag Casted (+497 Strength)".equals(RagStrength.message(null, 497))
+            && "Rag Casted".equals(RagStrength.message("", -1)), "blank legacy title text cannot suppress chat");
 
         var clock = new AtomicLong();
         var state = new RagTimerState(clock::get);
@@ -232,9 +214,9 @@ public final class RagTimerChecks {
         clock.addAndGet(2_800_000_000L);
         state.swapped();
         clock.addAndGet(200_000_000L);
-        check(state.confirm() && state.strength() == 497, "late weapon swap retains snapshot until in-flight cast cue arrives");
-        state.preview(true, 497);
-        check(state.previewCastAlert() && !state.castAlert() && state.strength() == 497, "preview can use held weapon strength without confirming a real cast");
+        check(!state.confirm() && state.strength() == -1, "late weapon swap discards pending strength and cast cue");
+        state.preview();
+        check(state.isPreview() && state.strength() == -1, "timer preview cannot retain a previous cast's strength");
         state.clear();
         check(state.strength() == -1, "disable or disconnect clears bonus");
     }
@@ -246,72 +228,90 @@ public final class RagTimerChecks {
         state.acknowledge();
         state.captureStrength(497);
         clock.set(3_000_000_000L);
-        check(state.confirm() && state.castAlert(), "cast sound can arrive before cancellation message");
-        clock.addAndGet(50_000_000L);
+        check(state.confirm(), "cast sound can arrive before cancellation message");
         state.cancel();
-        check(!state.buff() && !state.castAlert() && state.strength() == -1 && state.text(true, true) == null,
-            "late cancellation clears the buff timer, cast title and strength");
-        check(!state.confirm() && !state.armFromServer(-1), "late sound and lingering mana-use line cannot restart cancelled cast");
-
-        clock.addAndGet(50_000_000L);
-        state.arm(); // Holding use can make another local attempt immediately.
-        state.captureStrength(999);
-        state.acknowledgeUse();
-        state.acknowledge(1);
-        state.rejectAttempt();
-        check(!state.armFromServer(-1) && state.text(true, true) == null, "cooldown rejection cannot erase cancellation guard");
-        state.arm();
-        state.acknowledgeUse();
-        clock.addAndGet(2_500_000_000L);
-        check(!state.confirm() && state.text(true, true) == null, "repeated clicks plus stale acknowledgements cannot claim a buff");
-
-        state.clear();
-        state.arm();
-        state.acknowledge();
-        clock.addAndGet(1_000_000_000L);
-        state.cancel();
-        clock.addAndGet(50_000_000L);
-        check(!state.armFromServer(1), "old backdated countdown cannot rearm a cancelled attempt");
-        clock.addAndGet(100_000_000L);
-        check(state.armFromServer(3), "a genuinely new server channel can rearm without waiting for a guessed cooldown");
+        check(!state.buff() && state.strength() == -1 && state.text(true, true) == null, "late cancellation clears timer and strength");
+        for (int tick = 0; tick < 100; tick++) {
+            clock.addAndGet(50_000_000L);
+            check(!state.arm(), "repeated local use and server acknowledgements cannot rearm a cancelled attempt");
+            state.acknowledgeUse();
+            state.acknowledge(3);
+            state.rejectAttempt();
+            check(state.text(true, true) == null && !state.confirm(), "even a stale full countdown stays hidden after cancellation");
+        }
+        clock.addAndGet(1_000_000_001L);
+        check(state.arm(), "fresh use works after the old attempt window expires");
         state.acknowledge(3);
         state.captureStrength(657);
         clock.addAndGet(3_000_000_000L);
-        check(state.confirm() && state.strength() == 657, "new acknowledged cast still works after cancellation");
+        check(state.confirm() && state.strength() == 657, "next valid cast still works");
+        state.damaged();
+        state.swapped();
+        check(state.buff(), "damage and swapping after success do not cancel an already-granted buff");
 
-        state.cancel();
-        clock.addAndGet(6_000_000_001L);
-        check(state.armFromServer(-1), "server-only use works again after the old attempt window expires");
-        state.acknowledgeUse();
-        clock.addAndGet(3_000_000_000L);
-        check(state.confirm(), "normal acknowledgement remains supported after cancellation guard expires");
+        for (boolean damage : new boolean[]{true, false}) {
+            state.clear();
+            state.arm();
+            state.acknowledge();
+            state.captureStrength(497);
+            clock.addAndGet(2_950_000_000L);
+            if (damage) state.damaged(); else state.swapped();
+            check(state.text(true, true) == null && state.strength() == -1, "damage or any late swap immediately hides the channel");
+            clock.addAndGet(50_000_000L);
+            check(!state.confirm() && !state.arm(), "queued cast sound and full countdown cannot revive interrupted channel");
+            state.acknowledge(3);
+            check(state.text(true, true) == null, "interrupted channel stays hidden");
+        }
     }
 
     private static void layout() {
-        var small = RagTitleLayout.layout(512, 300, 9, 50, 60, 2, 1, 40);
-        var large = RagTitleLayout.layout(512, 300, 9, 50, 60, 2, 8, 40);
-        var hidden = RagTitleLayout.layout(512, 300, 9, 50, 0, 2, 8, 40);
-        check(small.timer().equals(large.timer()) && small.timer().equals(hidden.timer()),
-            "enlarging or hiding Rag Casted cannot resize or move the countdown");
-        check(small.cast().scale() == 1 && large.cast().scale() == 8, "only cast title enlarges");
-        var wide = RagTitleLayout.layout(512, 300, 9, 50, 1500, 2, 8, 40);
-        check(wide.timer().equals(small.timer()) && wide.cast().scale() < 1,
-            "long custom cast text fits independently without shrinking the countdown");
-        var bigTimer = RagTitleLayout.layout(512, 300, 9, 50, 60, 4, 1, 40);
-        check(bigTimer.cast().scale() == small.cast().scale(), "timer size does not control cast text size");
+        var timer = RagTitleLayout.timer(512, 300, 9, 50, 2, 40);
+        check(timer != null && timer.scale() == 2 && timer.y() == 120, "countdown keeps its own size and position");
         for (double position : new double[]{0, 40, 100}) {
-            var result = RagTitleLayout.layout(320, 80, 9, 70, 90, 4, 8, position);
-            check(result.timer() != null && result.cast() != null, "titles fit small screen at " + position);
-            var timer = result.timer();
-            var cast = result.cast();
-            check(Math.abs(timer.y() - cast.y()) + 0.001 >= 9 * (timer.scale() + cast.scale()) / 2,
-                "large cast title cannot overlap countdown at " + position);
-            for (var line : new RagTitleLayout.Line[]{timer, cast}) {
-                check(line.y() - 9 * line.scale() / 2 >= -0.001 && line.y() + 9 * line.scale() / 2 <= 80.001,
-                    "each title stays inside screen at " + position);
-            }
+            var line = RagTitleLayout.timer(320, 80, 9, 70, 4, position);
+            check(line != null && line.y() - 9 * line.scale() / 2 >= -0.001
+                && line.y() + 9 * line.scale() / 2 <= 80.001, "timer fits small screens and edge positions");
         }
-        check(RagTitleLayout.layout(0, 0, 9, 20, 20, 2, 8, 40).timer() == null, "empty viewport does not draw");
+        check(RagTitleLayout.timer(0, 0, 9, 20, 2, 40) == null, "empty viewport does not draw");
+    }
+
+    private static void chat() {
+        var clock = new AtomicLong();
+        var state = new RagTimerState(clock::get);
+        var config = new Gson().fromJson("{\"castChat\":false,\"showCastAlert\":false,\"showStrength\":false}", RagTimerConfig.class);
+        check(RagTimer.confirmChat(state, config) == null, "unrelated sound cannot write success");
+        state.arm();
+        state.captureStrength(497);
+        check(RagTimer.confirmChat(state, config) == null, "a click alone cannot write success");
+        state.acknowledge();
+        clock.set(3_000_000_000L);
+        var message = RagTimer.confirmChat(state, config);
+        check(message != null && message.getString().equals("[slate] Rag Casted (+497 Strength)"), "successful cast always prints strength regardless of removed legacy toggles");
+        check(state.buff() && RagTimer.confirmChat(state, config) == null, "one chat message per confirmed buff");
+        check(state.text(true, true).equals("Rag: 10.0s"), "screen renders the countdown rather than the cast message");
+
+        for (boolean damage : new boolean[]{true, false}) {
+            state.clear();
+            state.arm();
+            state.acknowledge();
+            clock.addAndGet(2_950_000_000L);
+            if (damage) state.damaged(); else state.swapped();
+            clock.addAndGet(50_000_000L);
+            check(RagTimer.confirmChat(state, config) == null && state.text(true, true) == null, "damage/swap cancellation cannot print success or leave a channel");
+        }
+        state.preview();
+        check(RagTimer.confirmChat(state, config) == null, "timer preview does not write success");
+        state.clear();
+        state.arm();
+        state.captureStrength(497);
+        clock.addAndGet(3_000_000_000L);
+        config.castAlertText = "My rag";
+        check(RagTimer.confirmChat(state, config).getString().equals("[slate] My rag (+497 Strength)"), "custom message keeps strength");
+        state.clear();
+        state.arm();
+        clock.addAndGet(3_000_000_000L);
+        config.castAlertText = "";
+        check(RagTimer.confirmChat(state, config).getString().equals("[slate] Rag Casted"), "blank text and missing stats still print a message");
     }
 
     private static void wired(String caller, String method) throws Exception {

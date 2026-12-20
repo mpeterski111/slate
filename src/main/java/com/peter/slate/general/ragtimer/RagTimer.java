@@ -7,6 +7,7 @@ import com.peter.slate.core.compat.MinecraftGuiAccess;
 import com.peter.slate.core.compat.MinecraftVersionCompat;
 import com.peter.slate.core.ui.screens.SlateHudScreen;
 import com.peter.slate.general.input.ToggleKey;
+import com.peter.slate.general.chat.ChatMessages;
 import com.peter.slate.general.notifications.ToggleNotifications;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -16,9 +17,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.scores.DisplaySlot;
@@ -30,6 +33,7 @@ import java.util.stream.Collectors;
 public final class RagTimer {
     private static final RagTimerState STATE = new RagTimerState(System::nanoTime);
     private static ClientLevel level;
+    private static int castSlot = -1;
 
     private static final class CastSounds {
         static final Set<Identifier> IDS = SoundEvents.WOLF_SOUNDS.values().stream()
@@ -53,9 +57,9 @@ public final class RagTimer {
                 return;
             }
             STATE.tick();
+            validateWeapon(client);
             if (STATE.pending()) {
-                if (holdingRag(client)) STATE.captureStrength(weaponStrength(client));
-                else STATE.swapped();
+                STATE.captureStrength(weaponStrength(client));
             }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { STATE.clear(); level = null; });
@@ -83,9 +87,21 @@ public final class RagTimer {
         return lore == null ? -1 : RagStrength.gained(lore.lines().stream().map(line -> line.getString()).toList());
     }
 
+    private static void validateWeapon(Minecraft client) {
+        if (STATE.pending() && (!holdingRag(client) || client.player.getInventory().getSelectedSlot() != castSlot)) STATE.swapped();
+    }
+
     private static void confirm(Minecraft client) {
         STATE.captureStrength(weaponStrength(client));
-        STATE.confirm();
+        Component message = confirmChat(STATE, RagTimerConfig.get());
+        if (message != null) client.player.sendSystemMessage(message);
+    }
+
+    /** A confirmed cast always gets one local chat message. */
+    static Component confirmChat(RagTimerState state, RagTimerConfig config) {
+        if (!state.confirm()) return null;
+        String text = RagStrength.message(config.castAlertText, state.strength());
+        return ChatMessages.prefix().append(ChatMessages.format(text).withColor(config.buffRgb));
     }
 
     /** An input attempt arms detection silently; it cannot claim an active buff. */
@@ -94,25 +110,29 @@ public final class RagTimer {
         if (!RagTimerConfig.get().enabled || !client.isWindowActive() || MinecraftGuiAccess.screen(client) != null
             || !skyblock(client) || client.player.isSpectator() || !holdingRag(client)) return;
         syncLevel(client);
-        STATE.arm();
+        validateWeapon(client);
+        if (STATE.arm()) castSlot = client.player.getInventory().getSelectedSlot();
         STATE.captureStrength(weaponStrength(client));
     }
 
     public static void onGamePacket(Minecraft client, Packet<?> packet) {
         if (!(packet instanceof ClientboundSystemChatPacket) && !(packet instanceof ClientboundSoundPacket)
-            && !(packet instanceof ClientboundSoundEntityPacket)) return;
+            && !(packet instanceof ClientboundSoundEntityPacket) && !(packet instanceof ClientboundDamageEventPacket)) return;
         if (!RagTimerConfig.get().enabled) return;
         syncLevel(client);
         STATE.tick();
         if (!skyblock(client)) return;
-        if (packet instanceof ClientboundSystemChatPacket chat) {
+        validateWeapon(client);
+        if (packet instanceof ClientboundDamageEventPacket damage) {
+            if (damage.entityId() == client.player.getId()) STATE.damaged();
+        } else if (packet instanceof ClientboundSystemChatPacket chat) {
             String text = chat.content().getString();
             if (RagCues.cancelled(text)) STATE.cancel();
             else if (holdingRag(client)) {
                 double remaining = RagCues.channelSeconds(text, chat.overlay());
                 if (remaining >= 0 || RagCues.used(text, chat.overlay())) {
                     // A server acknowledgement also covers use initiated by another input handler.
-                    STATE.armFromServer(remaining);
+                    if (STATE.arm()) castSlot = client.player.getInventory().getSelectedSlot();
                     STATE.captureStrength(weaponStrength(client));
                     if (remaining >= 0) STATE.acknowledge(remaining);
                     else STATE.acknowledgeUse();
@@ -136,11 +156,11 @@ public final class RagTimer {
         STATE.clear();
     }
 
-    private static void preview(boolean cast) {
+    private static void preview() {
         var client = Minecraft.getInstance();
         if (client.player == null || client.level == null) return;
         syncLevel(client);
-        STATE.preview(cast, weaponStrength(client));
+        STATE.preview();
         MinecraftGuiAccess.setScreen(client, null);
     }
 
@@ -151,15 +171,9 @@ public final class RagTimer {
             || MinecraftGuiAccess.hudHidden(client) || MinecraftGuiAccess.screen(client) instanceof SlateHudScreen) return;
         String text = STATE.text(config.showLabel, config.showChannel, config.milliseconds);
         if (text == null) return;
-        String cast = config.showCastAlert && (STATE.castAlert() || STATE.previewCastAlert()) ? config.castAlertText : null;
-        if (cast != null && cast.isBlank()) cast = null;
-        cast = RagStrength.title(cast, config.showStrength, STATE.strength());
-        var layout = RagTitleLayout.layout(graphics.guiWidth(), graphics.guiHeight(), client.font.lineHeight,
-            client.font.width(text), cast == null ? 0 : client.font.width(cast),
-            config.scale, config.castAlertScale, config.verticalPercent);
-        if (layout.timer() == null) return;
-        drawTitle(graphics, client, text, layout.timer(), STATE.buff() ? config.buffRgb : config.channelRgb);
-        if (cast != null && layout.cast() != null) drawTitle(graphics, client, cast, layout.cast(), config.buffRgb);
+        var line = RagTitleLayout.timer(graphics.guiWidth(), graphics.guiHeight(), client.font.lineHeight,
+            client.font.width(text), config.scale, config.verticalPercent);
+        if (line != null) drawTitle(graphics, client, text, line, STATE.buff() ? config.buffRgb : config.channelRgb);
     }
 
     private static void drawTitle(GuiGraphicsExtractor graphics, Minecraft client, String text, RagTitleLayout.Line line, int rgb) {
@@ -180,19 +194,9 @@ public final class RagTimer {
             .description("Shows the 3-second channel when the server acknowledges the ability. The buff starts only after its cast cue."));
         module.add(new GuiSetting.Toggle("label", "Show label", () -> config.showLabel,
             value -> { config.showLabel = value; config.save(); }));
-        module.add(new GuiSetting.Toggle("cast-alert", "Cast alert", () -> config.showCastAlert,
-            value -> { config.showCastAlert = value; config.save(); })
-            .description("Shows Rag Casted as a separate title for two seconds after a successful cast."));
-        module.add(new GuiSetting.Text("cast-alert-text", "Cast alert text", false, 160, () -> config.castAlertText,
-            value -> { config.castAlertText = value; config.save(); }).visibleWhen(() -> config.showCastAlert));
-        module.add(new GuiSetting.Toggle("strength", "Show strength", () -> config.showStrength,
-            value -> { config.showStrength = value; config.save(); }).visibleWhen(() -> config.showCastAlert)
-            .description("Shows the strength bonus beside Rag Casted, calculated from your weapon's tooltip."));
-        module.add(new GuiSetting.Number("cast-alert-scale", "Cast alert size", 0.5, 8, false, "x", () -> config.castAlertScale,
-            value -> { config.castAlertScale = value; config.save(); }).visibleWhen(() -> config.showCastAlert)
-            .description("Changes only the Rag Casted title. The countdown keeps its own size and position."));
-        module.add(new GuiSetting.Action("preview-cast-alert", "Preview cast alert", () -> preview(true))
-            .visibleWhen(() -> config.showCastAlert));
+        module.add(new GuiSetting.Text("cast-alert-text", "Cast message", false, 160, () -> config.castAlertText,
+            value -> { config.castAlertText = value; config.save(); })
+            .description("Always shown in local chat after a successful cast, with strength when available."));
         module.add(new GuiSetting.Toggle("milliseconds", "Milliseconds", () -> config.milliseconds,
             value -> { config.milliseconds = value; config.save(); })
             .description("Displays the remaining time in milliseconds, for example 9321ms."));
@@ -209,7 +213,7 @@ public final class RagTimer {
             .withPicker(() -> MinecraftGuiAccess.setScreen(Minecraft.getInstance(), new CpsColorPickerScreen(parent,
                 "Rag Channel Color", () -> config.channelRgb, value -> config.channelRgb = value & 0xFFFFFF, config::save)))
             .visibleWhen(() -> config.showChannel));
-        module.add(new GuiSetting.Action("preview", "Preview timer", () -> preview(false)));
+        module.add(new GuiSetting.Action("preview", "Preview timer", RagTimer::preview));
         module.add(new GuiSetting.Keybind("keybind", "Keybind", () -> config.toggleKeyCode == -1 ? 0 : config.toggleKeyCode,
             value -> { config.toggleKeyCode = value == 0 ? -1 : value; config.save(); }));
         return module;

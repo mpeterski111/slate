@@ -25,8 +25,9 @@ final class RagStrength {
         return -1;
     }
 
-    static String title(String text, boolean show, int strength) {
-        if (!show || strength < 0 || text == null || text.isBlank()) return text;
+    static String message(String text, int strength) {
+        if (text == null || text.isBlank()) text = "Rag Casted";
+        if (strength < 0) return text;
         return text + " (+" + String.format(Locale.ROOT, "%,d", strength) + " Strength)";
     }
 }

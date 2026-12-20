@@ -10,7 +10,6 @@ final class RagTimerState {
     private Phase phase = Phase.IDLE;
     private long attemptedAt, channelAt, buffAt;
     private boolean preview;
-    private boolean previewCast;
     private int strengthBonus = -1;
     private boolean cancelled;
     private long cancelledAt;
@@ -20,21 +19,14 @@ final class RagTimerState {
     boolean arm() {
         tick();
         if (preview) clear();
-        if (cancelled && clock.getAsLong() - cancelledAt > 6 * SECOND) cancelled = false;
+        if (cancelled) {
+            if (clock.getAsLong() - cancelledAt <= 6 * SECOND) return false;
+            cancelled = false;
+        }
         if (phase != Phase.IDLE) return false;
         phase = Phase.ARMED;
         attemptedAt = clock.getAsLong();
         return true;
-    }
-
-    boolean armFromServer(double remainingSeconds) {
-        tick();
-        if (cancelled && clock.getAsLong() - cancelledAt <= 6 * SECOND) {
-            if (!Double.isFinite(remainingSeconds) || remainingSeconds < 0 || remainingSeconds > 3) return false;
-            long started = clock.getAsLong() - Math.round((3 - remainingSeconds) * SECOND);
-            if (started <= cancelledAt) return false;
-        }
-        return arm();
     }
 
     void acknowledge() {
@@ -43,10 +35,8 @@ final class RagTimerState {
 
     void acknowledge(double remainingSeconds) {
         tick();
-        if (!pending() || !Double.isFinite(remainingSeconds) || remainingSeconds < 0 || remainingSeconds > 3) return;
+        if (cancelled || !pending() || !Double.isFinite(remainingSeconds) || remainingSeconds < 0 || remainingSeconds > 3) return;
         long started = clock.getAsLong() - Math.round((3 - remainingSeconds) * SECOND);
-        if (cancelled && started <= cancelledAt) return;
-        cancelled = false;
         channelAt = phase == Phase.CHANNEL ? Math.min(channelAt, started) : started;
         phase = Phase.CHANNEL;
     }
@@ -75,10 +65,10 @@ final class RagTimerState {
     void rejectAttempt() { if (phase == Phase.ARMED) clearCast(); }
 
     void swapped() {
-        // A swap near the end can precede receipt of the successful cast packet.
-        long start = phase == Phase.CHANNEL ? channelAt : attemptedAt;
-        if (pending() && clock.getAsLong() - start < 2_750_000_000L) cancel();
+        if (pending()) cancel();
     }
+
+    void damaged() { if (pending()) cancel(); }
 
     void tick() {
         long now = clock.getAsLong();
@@ -89,8 +79,6 @@ final class RagTimerState {
     boolean pending() { return phase == Phase.ARMED || phase == Phase.CHANNEL; }
     boolean isPreview() { return preview; }
     boolean buff() { tick(); return phase == Phase.BUFF; }
-    boolean castAlert() { tick(); return phase == Phase.BUFF && !preview && clock.getAsLong() - buffAt < 2 * SECOND; }
-    boolean previewCastAlert() { tick(); return preview && previewCast && clock.getAsLong() - buffAt < 2 * SECOND; }
     int strength() { tick(); return phase == Phase.BUFF ? strengthBonus : -1; }
 
     void captureStrength(int bonus) {
@@ -116,23 +104,13 @@ final class RagTimerState {
     }
 
     void preview() {
-        preview(false);
-    }
-
-    void preview(boolean cast) {
-        preview(cast, -1);
-    }
-
-    void preview(boolean cast, int bonus) {
         clear();
         phase = Phase.BUFF;
         buffAt = clock.getAsLong();
         preview = true;
-        previewCast = cast;
-        strengthBonus = Math.max(-1, bonus);
     }
 
-    private void clearCast() { phase = Phase.IDLE; preview = previewCast = false; strengthBonus = -1; attemptedAt = channelAt = buffAt = 0; }
+    private void clearCast() { phase = Phase.IDLE; preview = false; strengthBonus = -1; attemptedAt = channelAt = buffAt = 0; }
 
     void clear() { clearCast(); cancelled = false; cancelledAt = 0; }
 }

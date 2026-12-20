@@ -12,5 +12,5 @@ Slate follows the Strength Gained calculation: read the weapon's total
 Strength stat from its tooltip, multiply by 1.5, and round to the nearest
 integer. Parenthetical breakdown values are already included in the total.
 Slate additionally accepts comma-separated and decimal tooltip stats, keeps
-a snapshot during the pending cast, and displays the result beside the
-existing Rag Casted title instead of sending a chat message.
+a snapshot during the pending cast, and displays the result in the
+local Rag Casted chat message.
