@@ -14,7 +14,12 @@ public final class RagTimerConfig {
     public boolean enabled = true;
     public boolean showChannel = true;
     public boolean showLabel = true;
-    public String castAlertText = "Rag Casted";
+    public String castAlertText = RagStrength.CAST_TEXT;
+    public boolean showStrengthTitle = true;
+    public double strengthTitleScale = 2;
+    public int strengthTitleRgb = 0xFFFFFF;
+    public int strengthHudX = -1;
+    public int strengthHudY = -1;
     public boolean milliseconds;
     public double scale = 2;
     public double verticalPercent = 40;
@@ -37,6 +42,11 @@ public final class RagTimerConfig {
     }
 
     void normalize() {
+        castAlertText = RagStrength.castText(castAlertText);
+        strengthTitleScale = Double.isFinite(strengthTitleScale) ? Math.clamp(strengthTitleScale, 0.5, 8) : 2;
+        strengthTitleRgb &= 0xFFFFFF;
+        strengthHudX = Math.max(-1, strengthHudX);
+        strengthHudY = Math.max(-1, strengthHudY);
         scale = Double.isFinite(scale) ? Math.clamp(scale, 0.5, 4) : 2;
         verticalPercent = Double.isFinite(verticalPercent) ? Math.clamp(verticalPercent, 0, 100) : 40;
         buffRgb &= 0xFFFFFF;

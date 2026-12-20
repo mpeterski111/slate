@@ -80,6 +80,10 @@ final class RagTimerState {
     boolean isPreview() { return preview; }
     boolean buff() { tick(); return phase == Phase.BUFF; }
     int strength() { tick(); return phase == Phase.BUFF ? strengthBonus : -1; }
+    int titleStrength() {
+        tick();
+        return phase == Phase.BUFF && !preview && clock.getAsLong() - buffAt < 2 * SECOND ? strengthBonus : -1;
+    }
 
     void captureStrength(int bonus) {
         tick();

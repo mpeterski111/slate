@@ -101,7 +101,7 @@ public final class RagTimer {
     static Component confirmChat(RagTimerState state, RagTimerConfig config) {
         if (!state.confirm()) return null;
         String text = RagStrength.message(config.castAlertText, state.strength());
-        return ChatMessages.prefix().append(ChatMessages.format(text).withColor(config.buffRgb));
+        return ChatMessages.prefix().append(Component.literal(RagCues.plain(text)).withColor(0xFFFFFF));
     }
 
     /** An input attempt arms detection silently; it cannot claim an active buff. */
@@ -170,10 +170,13 @@ public final class RagTimer {
         if ((!config.enabled && !STATE.isPreview()) || client.player == null || client.level == null || client.player.isDeadOrDying()
             || MinecraftGuiAccess.hudHidden(client) || MinecraftGuiAccess.screen(client) instanceof SlateHudScreen) return;
         String text = STATE.text(config.showLabel, config.showChannel, config.milliseconds);
-        if (text == null) return;
-        var line = RagTitleLayout.timer(graphics.guiWidth(), graphics.guiHeight(), client.font.lineHeight,
-            client.font.width(text), config.scale, config.verticalPercent);
-        if (line != null) drawTitle(graphics, client, text, line, STATE.buff() ? config.buffRgb : config.channelRgb);
+        if (text != null) {
+            var line = RagTitleLayout.timer(graphics.guiWidth(), graphics.guiHeight(), client.font.lineHeight,
+                client.font.width(text), config.scale, config.verticalPercent);
+            if (line != null) drawTitle(graphics, client, text, line, STATE.buff() ? config.buffRgb : config.channelRgb);
+        }
+        String strength = config.showStrengthTitle ? RagStrength.amount(STATE.titleStrength()) : null;
+        if (strength != null) RagStrengthHud.draw(graphics, client.font, strength, graphics.guiWidth(), graphics.guiHeight());
     }
 
     private static void drawTitle(GuiGraphicsExtractor graphics, Minecraft client, String text, RagTitleLayout.Line line, int rgb) {
@@ -197,6 +200,18 @@ public final class RagTimer {
         module.add(new GuiSetting.Text("cast-alert-text", "Cast message", false, 160, () -> config.castAlertText,
             value -> { config.castAlertText = value; config.save(); })
             .description("Always shown in local chat after a successful cast, with strength when available."));
+        module.add(new GuiSetting.Toggle("strength-title", "Show strength title", () -> config.showStrengthTitle,
+            value -> { config.showStrengthTitle = value; config.save(); })
+            .description("Shows the gained strength for two seconds after a successful cast."));
+        module.add(new GuiSetting.Number("strength-title-scale", "Strength title size", 0.5, 8, false, "x", () -> config.strengthTitleScale,
+            value -> { config.strengthTitleScale = value; config.save(); }).visibleWhen(() -> config.showStrengthTitle));
+        module.add(new GuiSetting.Color("strength-title-color", "Strength title color", () -> 0xFF000000 | config.strengthTitleRgb,
+            value -> { config.strengthTitleRgb = value & 0xFFFFFF; config.save(); })
+            .withPicker(() -> MinecraftGuiAccess.setScreen(Minecraft.getInstance(), new CpsColorPickerScreen(parent,
+                "Rag Strength Color", () -> config.strengthTitleRgb, value -> config.strengthTitleRgb = value & 0xFFFFFF, config::save)))
+            .visibleWhen(() -> config.showStrengthTitle));
+        module.add(new GuiSetting.Action("strength-title-position", "Position strength title",
+            () -> MinecraftGuiAccess.setScreen(Minecraft.getInstance(), SlateHudScreen.ragStrength(parent))));
         module.add(new GuiSetting.Toggle("milliseconds", "Milliseconds", () -> config.milliseconds,
             value -> { config.milliseconds = value; config.save(); })
             .description("Displays the remaining time in milliseconds, for example 9321ms."));

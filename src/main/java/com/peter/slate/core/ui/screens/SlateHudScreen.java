@@ -17,6 +17,8 @@ import com.peter.slate.dungeons.secrettimers.SecretTimers;
 import com.peter.slate.dungeons.secrettimers.SecretTimersConfig;
 import com.peter.slate.dungeons.relic.RelicTimer;
 import com.peter.slate.dungeons.relic.RelicConfig;
+import com.peter.slate.general.ragtimer.RagTimerConfig;
+import com.peter.slate.general.ragtimer.RagStrengthHud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
@@ -30,7 +32,8 @@ public class SlateHudScreen extends CopyableScreen {
         STORM_TIMER("Storm Timer"),
         STORM_CRUSHED("Storm Crushed"),
         STORM_DEATH("Storm Death"),
-        DRAGON_TIMERS("M7 Dragons");
+        DRAGON_TIMERS("M7 Dragons"),
+        RAG_STRENGTH("Rag Strength");
 
         final String label;
 
@@ -39,6 +42,7 @@ public class SlateHudScreen extends CopyableScreen {
 
     private final CpsCounterConfig config = CpsCounterConfig.get();
     private final DragonTimerConfig dragonConfig = DragonTimerConfig.get();
+    private final RagTimerConfig rag = RagTimerConfig.get();
     private Preview focus = Preview.ALL;
     private String selectedElement;
     private CycleButton<Preview> previewPicker;
@@ -47,6 +51,7 @@ public class SlateHudScreen extends CopyableScreen {
     private boolean draggingStormAlerts;
     private boolean draggingStormDeath;
     private boolean draggingDragons;
+    private boolean draggingRagStrength;
     private boolean draggingReminder;
     private boolean resizingReminder;
     private boolean resizingStorm;
@@ -79,6 +84,7 @@ public class SlateHudScreen extends CopyableScreen {
     private int dragonWidth() { return DragonTimers.width(font, DragonTimers.preview()); }
     private int dragonX() { return DragonTimers.hudX(width, dragonWidth()); }
     private int dragonY() { return DragonTimers.hudY(height, font); }
+    private RagStrengthHud.Bounds ragBounds() { return RagStrengthHud.bounds(font, RagStrengthHud.PREVIEW, width, height); }
     private int dragOffsetX;
     private int dragOffsetY;
     private final Screen parent;
@@ -88,6 +94,12 @@ public class SlateHudScreen extends CopyableScreen {
     public SlateHudScreen(Screen parent) {
         super(Component.literal("Slate HUD"));
         this.parent = parent;
+    }
+
+    public static SlateHudScreen ragStrength(Screen parent) {
+        var screen = new SlateHudScreen(parent);
+        screen.focus = Preview.RAG_STRENGTH;
+        return screen;
     }
 
     @Override protected void init() {
@@ -145,6 +157,11 @@ public class SlateHudScreen extends CopyableScreen {
             DragonTimers.drawPreview(graphics, font, dragonX(), dragonY());
             graphics.outline(dragonX() - 1, dragonY() - 1, dragonWidth() + 2, DragonTimers.height(font) + 2, 0xFFFFFFFF);
         }
+        if (shows(Preview.RAG_STRENGTH)) {
+            var box = ragBounds();
+            RagStrengthHud.draw(graphics, font, RagStrengthHud.PREVIEW, width, height);
+            graphics.outline(box.x() - 1, box.y() - 1, box.width() + 2, box.height() + 2, 0xFFFFFFFF);
+        }
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         if (selectedElement != null) {
             String hint = "Left + drag to move " + selectedElement;
@@ -166,6 +183,15 @@ public class SlateHudScreen extends CopyableScreen {
         int button = MinecraftVersionCompat.portableMouseButton(event.button());
         if (previewPicker.isMouseOver(event.x(), event.y())) return super.mouseClicked(event, doubleClick);
         if (button == 0) selectedElement = null;
+        var strength = ragBounds();
+        if (button == 0 && shows(Preview.RAG_STRENGTH)
+            && overEvent(event, strength.x() - 1, strength.y() - 1, strength.width() + 2, strength.height() + 2)) {
+            draggingRagStrength = true;
+            selectedElement = "Rag Strength";
+            dragOffsetX = (int) event.x() - strength.x();
+            dragOffsetY = (int) event.y() - strength.y();
+            return true;
+        }
         if (button == 0 && shows(Preview.DRAGON_TIMERS)
             && overEvent(event, dragonX() - 1, dragonY() - 1, dragonWidth() + 2, DragonTimers.height(font) + 2)) {
             draggingDragons = true;
@@ -250,6 +276,12 @@ public class SlateHudScreen extends CopyableScreen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (draggingRagStrength) {
+            var box = ragBounds();
+            rag.strengthHudX = CpsHud.clampX((int) event.x() - dragOffsetX, width, box.width());
+            rag.strengthHudY = CpsHud.clampY((int) event.y() - dragOffsetY, height, box.height());
+            return true;
+        }
         if (draggingDragons) {
             dragonConfig.hudX = CpsHud.clampX((int) event.x() - dragOffsetX, width, dragonWidth()) + dragonWidth() / 2;
             dragonConfig.hudY = CpsHud.clampY((int) event.y() - dragOffsetY, height, DragonTimers.height(font));
@@ -299,6 +331,11 @@ public class SlateHudScreen extends CopyableScreen {
     }
 
     @Override public boolean mouseReleased(MouseButtonEvent event) {
+        if (draggingRagStrength && MinecraftVersionCompat.portableMouseButton(event.button()) == 0) {
+            draggingRagStrength = false;
+            rag.save();
+            return true;
+        }
         if (draggingDragons && MinecraftVersionCompat.portableMouseButton(event.button()) == 0) {
             draggingDragons = false;
             dragonConfig.save();
@@ -346,6 +383,7 @@ public class SlateHudScreen extends CopyableScreen {
     }
 
     @Override public void onClose() {
+        rag.save();
         TermReminderConfig.get().save();
         storm.save();
         config.save();
@@ -358,6 +396,13 @@ public class SlateHudScreen extends CopyableScreen {
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (scrollY == 0 || previewPicker.isMouseOver(mouseX, mouseY)) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         float step = (float) Math.signum(scrollY) * 0.1f;
+        var strength = ragBounds();
+        if (shows(Preview.RAG_STRENGTH)
+            && contains(mouseX, mouseY, strength.x(), strength.y(), strength.width(), strength.height())) {
+            rag.strengthTitleScale = Math.clamp(rag.strengthTitleScale + step, 0.5, 8);
+            rag.save();
+            return true;
+        }
         if (shows(Preview.DRAGON_TIMERS)
             && contains(mouseX, mouseY, dragonX(), dragonY(), dragonWidth(), DragonTimers.height(font))) {
             dragonConfig.hudScale = Math.clamp(DragonTimers.scale() + step, 0.5f, 3f);
@@ -399,7 +444,12 @@ public class SlateHudScreen extends CopyableScreen {
 
     @Override public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         if (event.key() != com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.r").getValue()) return super.keyPressed(event);
-        if (shows(Preview.DRAGON_TIMERS) && over(dragonX(), dragonY(), dragonWidth(), DragonTimers.height(font))) {
+        var strength = ragBounds();
+        if (shows(Preview.RAG_STRENGTH) && over(strength.x(), strength.y(), strength.width(), strength.height())) {
+            rag.strengthHudX = rag.strengthHudY = -1;
+            rag.strengthTitleScale = 2;
+            rag.save();
+        } else if (shows(Preview.DRAGON_TIMERS) && over(dragonX(), dragonY(), dragonWidth(), DragonTimers.height(font))) {
             dragonConfig.hudX = dragonConfig.hudY = -1;
             dragonConfig.hudScale = 3f;
             dragonConfig.save();
@@ -439,6 +489,7 @@ public class SlateHudScreen extends CopyableScreen {
         dragging = draggingStorm = draggingReminder = draggingSecret = draggingRelic = false;
         draggingStormAlerts = draggingStormDeath = false;
         draggingDragons = false;
+        draggingRagStrength = false;
         resizingCps = resizingStorm = resizingReminder = resizingSecret = resizingRelic = false;
         return true;
     }

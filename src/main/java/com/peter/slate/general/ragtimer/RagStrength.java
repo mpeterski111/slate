@@ -6,6 +6,7 @@ import java.util.regex.Pattern;
 
 /** Noamm's Ragnarock calculation: round the tooltip's total weapon Strength times 1.5. */
 final class RagStrength {
+    static final String CAST_TEXT = "Your ragnarock casted for";
     private static final Pattern STAT = Pattern.compile(
         "^Strength:\\s*\\+((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]+)?)(?=\\s|$)");
 
@@ -26,8 +27,18 @@ final class RagStrength {
     }
 
     static String message(String text, int strength) {
-        if (text == null || text.isBlank()) text = "Rag Casted";
-        if (strength < 0) return text;
-        return text + " (+" + String.format(Locale.ROOT, "%,d", strength) + " Strength)";
+        text = castText(text);
+        if (strength < 0) return text.equals(CAST_TEXT) ? "Your ragnarock casted" : text;
+        return text + " " + amount(strength);
+    }
+
+    static String castText(String text) {
+        String plain = RagCues.plain(text);
+        String legacy = plain.replaceAll("[^A-Za-z]", "").toLowerCase(Locale.ROOT);
+        return plain.isBlank() || legacy.equals("ragcasted") || legacy.equals("ragnarockcasted") ? CAST_TEXT : plain;
+    }
+
+    static String amount(int strength) {
+        return strength < 0 ? null : String.format(Locale.ROOT, "%,d strength", strength);
     }
 }

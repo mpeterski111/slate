@@ -20,6 +20,7 @@ public final class RagTimerChecks {
         layout();
         strength();
         cancellation();
+        strengthTitle();
         wired("com/peter/slate/core/bootstrap/SlateClient", "register");
         wired("com/peter/slate/core/ui/settings/SlateGuiAdapter", "module");
         wired("com/peter/slate/mixin/general/autoclicker/AutoclickerHudMixin", "render");
@@ -166,6 +167,23 @@ public final class RagTimerChecks {
         config.castAlertText = "My rag";
         var saved = new Gson().fromJson(new Gson().toJson(config), RagTimerConfig.class);
         check(saved.castAlertText.equals("My rag") && saved.scale == 2, "cast message and timer preferences persist");
+        config.castAlertText = "!!!!! RAG CASTED !!!!!";
+        config.strengthTitleScale = Double.NaN;
+        config.strengthHudX = -99;
+        config.strengthTitleRgb = -1;
+        config.normalize();
+        check(config.castAlertText.equals("Your ragnarock casted for") && config.showStrengthTitle
+            && config.strengthTitleScale == 2 && config.strengthHudX == -1 && config.strengthTitleRgb == 0xFFFFFF,
+            "legacy shout text migrates and strength title defaults are safe");
+        config.strengthHudX = 123;
+        config.strengthHudY = 77;
+        config.strengthTitleScale = 3.5;
+        config.showStrengthTitle = false;
+        saved = new Gson().fromJson(new Gson().toJson(config), RagTimerConfig.class);
+        saved.normalize();
+        check(saved.strengthHudX == 123 && saved.strengthHudY == 77 && saved.strengthTitleScale == 3.5
+            && !saved.showStrengthTitle && saved.scale == config.scale && saved.verticalPercent == config.verticalPercent,
+            "strength position, scale and toggle persist independently of the countdown");
     }
 
     private static void strength() {
@@ -179,11 +197,13 @@ public final class RagTimerChecks {
             check(RagStrength.gained(List.of(invalid)) == -1, "unknown strength is not fabricated: " + invalid);
         }
         check(RagStrength.gained(null) == -1 && RagStrength.gained(List.of()) == -1, "missing tooltip");
-        check("Rag Casted (+497 Strength)".equals(RagStrength.message("Rag Casted", 497)), "strength appears beside Rag Casted");
-        check("My rag (+1,800 Strength)".equals(RagStrength.message("My rag", 1800)), "custom cast text preserved");
-        check("Rag Casted".equals(RagStrength.message("Rag Casted", -1)), "unavailable stats keep normal message");
-        check("Rag Casted (+497 Strength)".equals(RagStrength.message(null, 497))
-            && "Rag Casted".equals(RagStrength.message("", -1)), "blank legacy title text cannot suppress chat");
+        check("Your ragnarock casted for 855 strength".equals(RagStrength.message("!!!!! RAG CASTED !!!!!", 855)),
+            "actual saved shout prefix becomes the requested sentence without quotes or bonus parentheses");
+        check("My rag 1,800 strength".equals(RagStrength.message("My rag", 1800)), "custom cast text preserved");
+        check("Your ragnarock casted".equals(RagStrength.message("Rag Casted", -1)), "unavailable stats do not invent strength");
+        check("Your ragnarock casted for 497 strength".equals(RagStrength.message(null, 497))
+            && "Your ragnarock casted".equals(RagStrength.message("", -1)), "blank legacy text cannot suppress chat");
+        check(RagStrength.amount(-1) == null && RagStrength.amount(0).equals("0 strength"), "title handles unavailable and explicit zero strength");
 
         var clock = new AtomicLong();
         var state = new RagTimerState(clock::get);
@@ -286,7 +306,15 @@ public final class RagTimerChecks {
         state.acknowledge();
         clock.set(3_000_000_000L);
         var message = RagTimer.confirmChat(state, config);
-        check(message != null && message.getString().equals("[slate] Rag Casted (+497 Strength)"), "successful cast always prints strength regardless of removed legacy toggles");
+        check(message != null && message.getString().equals("[slate] Your ragnarock casted for 497 strength"), "successful cast always prints the requested sentence regardless of removed legacy toggles");
+        var colors = new java.util.ArrayList<Integer>();
+        message.visit((style, text) -> {
+            for (int i = 0; i < text.length(); i++) colors.add(style.getColor() == null ? null : style.getColor().getValue());
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        check(colors.get(0) == 0xFF85C0 && colors.get(6) == 0xFF85C0, "Rag chat uses pink brackets");
+        for (int i = 1; i <= 5; i++) check(colors.get(i) == 0x55AAFF, "Rag chat keeps the light-blue brand");
+        for (int i = 8; i < colors.size(); i++) check(colors.get(i) == 0xFFFFFF, "entire Rag chat body is white regardless of buff color");
         check(state.buff() && RagTimer.confirmChat(state, config) == null, "one chat message per confirmed buff");
         check(state.text(true, true).equals("Rag: 10.0s"), "screen renders the countdown rather than the cast message");
 
@@ -305,13 +333,58 @@ public final class RagTimerChecks {
         state.arm();
         state.captureStrength(497);
         clock.addAndGet(3_000_000_000L);
-        config.castAlertText = "My rag";
-        check(RagTimer.confirmChat(state, config).getString().equals("[slate] My rag (+497 Strength)"), "custom message keeps strength");
+        config.castAlertText = "§cMy rag";
+        var custom = RagTimer.confirmChat(state, config);
+        check(custom.getString().equals("[slate] My rag 497 strength")
+            && custom.getSiblings().getLast().getStyle().getColor().getValue() == 0xFFFFFF, "custom message keeps strength and cannot recolor the white body");
         state.clear();
         state.arm();
         clock.addAndGet(3_000_000_000L);
         config.castAlertText = "";
-        check(RagTimer.confirmChat(state, config).getString().equals("[slate] Rag Casted"), "blank text and missing stats still print a message");
+        check(RagTimer.confirmChat(state, config).getString().equals("[slate] Your ragnarock casted"), "blank text and missing stats still print a message");
+    }
+
+    private static void strengthTitle() {
+        var clock = new AtomicLong();
+        var state = new RagTimerState(clock::get);
+        check(state.titleStrength() == -1, "idle cannot show strength title");
+        state.arm();
+        state.captureStrength(855);
+        state.acknowledge();
+        check(state.titleStrength() == -1, "channel cannot show success title");
+        clock.set(3_000_000_000L);
+        check(state.confirm() && state.titleStrength() == 855, "confirmed cast shows only its actual gained strength");
+        check(!state.confirm(), "duplicate cue cannot extend strength title");
+        clock.addAndGet(1_999_999_999L);
+        check(state.titleStrength() == 855, "title remains for two seconds");
+        clock.incrementAndGet();
+        check(state.titleStrength() == -1 && state.buff(), "strength title expires independently of the buff countdown");
+        state.clear();
+        state.arm();
+        state.captureStrength(855);
+        clock.addAndGet(3_000_000_000L);
+        state.confirm();
+        state.cancel();
+        check(state.titleStrength() == -1, "late server cancellation clears title");
+        state.preview();
+        check(state.titleStrength() == -1, "countdown preview cannot claim a real strength gain");
+
+        var config = new RagTimerConfig();
+        var timer = RagTitleLayout.timer(512, 300, 9, 60, config.scale, config.verticalPercent);
+        var centered = RagStrengthHud.layout(512, 300, 60, 9, config);
+        check(centered.x() == 196 && centered.y() == 141 && centered.scale() == 2, "strength title defaults to its own centered box");
+        config.strengthHudX = 20;
+        config.strengthHudY = 30;
+        config.strengthTitleScale = 3;
+        var moved = RagStrengthHud.layout(512, 300, 60, 9, config);
+        check(moved.x() == 20 && moved.y() == 30 && moved.scale() == 3, "strength title moves and scales independently");
+        check(timer.equals(RagTitleLayout.timer(512, 300, 9, 60, config.scale, config.verticalPercent)), "moving the strength title cannot change countdown layout");
+        config.strengthHudX = config.strengthHudY = Integer.MAX_VALUE;
+        config.strengthTitleScale = 8;
+        var fitted = RagStrengthHud.layout(80, 30, 180, 9, config);
+        check(fitted.x() >= 0 && fitted.y() >= 0 && fitted.x() + fitted.width() <= 80
+            && fitted.y() + fitted.height() <= 30, "long amounts and resized windows stay on screen");
+        check(RagStrengthHud.layout(0, 0, 60, 9, config).scale() == 0, "empty viewport is not rendered");
     }
 
     private static void wired(String caller, String method) throws Exception {

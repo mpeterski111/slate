@@ -1,6 +1,6 @@
 package com.peter.slate.general.ragtimer;
 
-/** Fits the countdown without involving the chat-only cast message. */
+/** Fits the countdown independently of the strength HUD. */
 final class RagTitleLayout {
     record Line(float scale, float y) { }
 
