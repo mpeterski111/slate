@@ -8,13 +8,15 @@ import net.minecraft.ChatFormatting;
 
 public final class ChatMessages {
     public static final int BRAND_COLOR = 0x55AAFF;
+    public static final int BRACKET_COLOR = 0xFF85C0;
     private ChatMessages() { }
 
     public static MutableComponent prefix() {
         return Component.empty()
-            .append(Component.literal("[").withColor(0xFFFFFF))
+            .append(Component.literal("[").withColor(BRACKET_COLOR))
             .append(Component.literal("slate").withColor(BRAND_COLOR))
-            .append(Component.literal("] ").withColor(0xFFFFFF));
+            .append(Component.literal("]").withColor(BRACKET_COLOR))
+            .append(Component.literal(" ").withColor(0xFFFFFF));
     }
 
     /** Keeps legacy message colors while giving the brand its own explicit style. */

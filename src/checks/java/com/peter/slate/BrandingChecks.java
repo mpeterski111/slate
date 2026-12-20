@@ -50,7 +50,7 @@ public final class BrandingChecks {
             for (int i = 0; i < text.length(); i++) colors.add(style.getColor() == null ? null : style.getColor().getValue());
             return Optional.empty();
         }, net.minecraft.network.chat.Style.EMPTY);
-        check(colors.get(0) == 0xFFFFFF && colors.get(6) == 0xFFFFFF, "white brackets");
+        check(colors.get(0) == 0xFF85C0 && colors.get(6) == 0xFF85C0, "pink brackets");
         for (int i = 1; i <= 5; i++) check(colors.get(i) == 0x55AAFF, "light blue brand");
         check(colors.get(8) == bodyColor, "retain body color");
     }
