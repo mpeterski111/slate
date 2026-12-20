@@ -1,0 +1,43 @@
+slate 1.0.114
+
+Star Mob ESP refreshes live target matching every client tick instead of
+every fifth tick. Loaded living bodies and armor-stand markers are cached
+through entity events. A spatial index replaces per-marker world searches.
+Matching uses Minecraft's actual name-tag attachment instead of raw stand
+position, supporting marker, small and normal armor stands consistently.
+One-to-one matching uses proximity, plausible head height, expected entity
+IDs and existing bindings. Alternating matches cover crowded mobs when an
+earlier flexible pairing would otherwise leave a marker unmatched. A wrong
+nearby ID cannot beat a clearly nearer body. Direct custom mob names and
+Shadow Assassin NPC profiles work without separate armor-stand markers.
+Removed or renamed markers and unloaded bodies are dropped on the next
+update; movement remains interpolated every rendered frame. Marker identity
+uses the dungeon star rather than requiring a particular component color,
+so recolored and legacy-formatted names remain detectable.
+
+The old 100% Filled preset migrates to Outline with colors preserved.
+Invisible starred mobs are included by default, including dormant Fels;
+the existing hide option can be selected again after the one-time migration.
+Optional fills are capped at 40% and fade to 15% of that setting near the
+camera, so a close white box is at most 6% opaque. Only near faces are drawn.
+Outline-only rendering skips fill-distance sorting and per-frame name
+parsing. No vanilla glow is used. Current-room limits, through-wall drawing,
+configured range, camera-inside handling and existing blindness/HUD guards
+remain in place. Room identification is separate from live target matching.
+
+validation
+Clean builds and all 34 check tasks passed on Minecraft 26.2 and 26.3.
+Regressions cover crowded/overlapping enemies, one-to-one pairing, constrained
+matches, wrong IDs, stable ties, late spawns, removal, moving targets crossing
+spatial cells, wrong elevation, recolored/legacy names, migration choices,
+invisible-mob defaults and monotonic close-up fill transparency. Existing
+room/range, Shadow Assassin, geometry and all other module checks passed.
+Final JAR metadata, required classes and staged/copy hashes verified.
+Minecraft was not launched; live gameplay and FPS improvement are unverified.
+The user's running instance was confirmed as 1.0.107 during diagnosis.
+Only the newest release pair remains; older JARs archived outside the checkout.
+First-parent count 136 gives automatic Gradle version 1.0.114.
+
+SHA256
+slate-mc26.2-1.0.114.jar EB5A6BE6DEB4E991391CC84E13A15CC60F11A3A792CD05030159F90C6DA3056F
+slate-mc26.3-1.0.114.jar 10F3CB992B0A2809203B9A58D96CA78D7837DB53661A4D8D460C728558FD2F8E
