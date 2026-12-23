@@ -1,0 +1,27 @@
+slate 1.11
+
+Star Mob ESP is restricted to dungeon clear rooms. Boss phase state, known
+boss-room contexts and positions outside the clear-room grid block drawing.
+Boss arena entry latches the exclusion for the current world; tracking and
+cached targets are cleared, and toggling the module cannot bypass it. Entry
+is observed even while the module is disabled. A world change/disconnect
+resets the exclusion so the next clear works normally. Dungeon membership
+is checked against the current world rather than stale tracker state.
+The module's enabled preference stays unchanged. Normal clear-room range,
+through-wall rendering and Shadow Assassin detection remain available.
+
+validation
+Builds and all 35 check tasks passed on Minecraft 26.2 and 26.3 with automatic
+versioning enabled. Regression cases reject boss contexts on F1-F7 and
+M1-M7, including overlapping map tiles. They cover immediate phase/position
+blocking, sticky arena exclusion, new-world reset, non-dungeon positions and
+preserved normal clear-room visibility. Existing module, versioning, mixin,
+integration and resource checks passed. Final JAR metadata, required classes
+and staged/copy hashes verified. Minecraft was not launched; live gameplay
+behavior remains unverified. Only the newest release pair remains; previous
+1.1 JARs were archived outside the checkout. The release commit resolves
+automatically to 1.11, the first update after 1.1.
+
+SHA256
+slate-mc26.2-1.11.jar D9F506963A0382E2D488FE344BB510A30D52F9D8483D62F830E79E79C12019D9
+slate-mc26.3-1.11.jar 137DED4F59868EF7E2B8C8AD803E30FDEACA4B0A0388E1408B74C2552C449F9D
