@@ -218,8 +218,27 @@ public final class StarMobChecks {
         check(!StarMobScope.visible(room, player, new Vec3(Double.NaN, 0, 0), 160), "invalid target rejected");
         var boss = new HighlightRooms.Context("boss:F7", "F7 Boss", null, Set.of(),
             new HighlightGeometry.Bounds(-8, 0, -8, 134, 256, 147));
-        check(StarMobScope.visible(boss, new Vec3(0, 180, 0), new Vec3(100, 180, 0), 160), "boss room supports targets above regular room height");
+        check(!StarMobScope.visible(boss, new Vec3(0, 180, 0), new Vec3(100, 180, 0), 160), "boss mobs never receive Star Mob ESP");
         check(!StarMobScope.visible(boss, new Vec3(0, 180, 0), new Vec3(135, 180, 0), 160), "boss room bounds enforced");
+        for (String mode : List.of("F", "M")) for (int floor = 1; floor <= 7; floor++) {
+            String name = mode + floor;
+            // Even an arena overlapping a normal map tile must be rejected by its boss context.
+            var arena = new HighlightRooms.Context("boss:" + name, name + " Boss", null, Set.of(),
+                new HighlightGeometry.Bounds(-200, 0, -200, 0, 256, 0));
+            check(!StarMobScope.visible(arena, player, player.add(1, 0, 0), 160), "all boss floors are excluded: " + name);
+        }
+        var gate = new StarMobScope();
+        check(gate.allows(false, room, player), "new dungeon clear allows ESP");
+        check(!gate.allows(true, room, player), "boss-start cue hides cached clear targets immediately");
+        check(!gate.allows(false, room, new Vec3(20, 70, 20)), "arena entry is blocked before room detection or dialogue catches up");
+        gate.observe(true, null, new Vec3(20, 70, 20));
+        check(!gate.allows(false, room, player), "boss entry stays blocked if coordinates later overlap clear tiles or module is toggled");
+        gate.reset();
+        check(gate.allows(false, room, player), "new world or disconnect restores clear-room behavior");
+        gate.observe(false, null, new Vec3(20, 70, 20));
+        check(gate.allows(false, room, player), "lobby coordinates cannot poison the next dungeon");
+        gate.observe(true, boss, player);
+        check(!gate.allows(false, room, player), "recognized boss context latches the exclusion");
     }
 
     private static void layout() {

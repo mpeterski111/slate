@@ -49,6 +49,10 @@ public class PartyRoleTracker {
         return inDungeon;
     }
 
+    public boolean isInDungeon(Minecraft client) {
+        return inDungeon && client.level != null && trackedLevel == client.level;
+    }
+
     public boolean isMasterSeven(Minecraft client) {
         return masterSeven && client.level != null && trackedLevel == client.level;
     }

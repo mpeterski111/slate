@@ -135,6 +135,10 @@ public class SlateClient implements ClientModInitializer {
         return partyRoleTracker != null && partyRoleTracker.isInDungeon();
     }
 
+    public static boolean isInDungeon(Minecraft client) {
+        return partyRoleTracker != null && partyRoleTracker.isInDungeon(client);
+    }
+
     public static boolean isMasterSeven(Minecraft client) {
         return partyRoleTracker != null && partyRoleTracker.isMasterSeven(client);
     }

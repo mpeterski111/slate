@@ -33,6 +33,7 @@ public final class StarMobEsp {
     private static final Map<Integer, LivingEntity> bodies = new HashMap<>();
     private static Map<Integer, Integer> bindings = Map.of();
     private static final HighlightRooms ROOMS = new HighlightRooms();
+    private static final StarMobScope SCOPE = new StarMobScope();
     private static HighlightRooms.Context room;
     private static HighlightRooms.Cell playerCell;
     private static ClientLevel level;
@@ -81,15 +82,20 @@ public final class StarMobEsp {
         room = null;
         playerCell = null;
         ROOMS.reset();
+        SCOPE.reset();
     }
 
     private static boolean canRender(Minecraft client) {
         return StarMobConfig.get().enabled && client.level != null && client.player != null
-            && SlateClient.isInDungeon() && !client.player.hasEffect(MobEffects.BLINDNESS);
+            && SlateClient.isInDungeon(client) && SCOPE.allows(SlateClient.isBossStarted(), room, client.player.position())
+            && !client.player.hasEffect(MobEffects.BLINDNESS);
     }
 
     private static void tick(Minecraft client) {
         syncLevel(client.level);
+        // Observe entry even while disabled so toggling ESP cannot reactivate it in a boss arena.
+        SCOPE.observe(SlateClient.isInDungeon(client), room,
+            client.player == null ? null : client.player.position());
         if (!canRender(client)) {
             targets = List.of();
             bindings = Map.of();
